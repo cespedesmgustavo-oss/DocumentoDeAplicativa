@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proyecto Integrador 1 — Diseño y Seguridad de una Red Doméstica | SISE</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#040914',
+              900: '#070f21',
+              800: '#0d1936',
+              700: '#15254d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #060b19;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+    }
+    .glass-card-hover {
+      transition: all 0.25s ease;
+    }
+    .glass-card-hover:hover {
+      border-color: rgba(34, 211, 238, 0.45);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px -10px rgba(6, 182, 212, 0.2);
+    }
+    .grid-bg {
+      background-size: 36px 36px;
+      background-image: 
+        linear-gradient(to right, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    }
+    @keyframes pulseDash {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+    .animated-link {
+      stroke-dasharray: 6 6;
+      animation: pulseDash 1.2s linear infinite;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060b19;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #0891b2;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+
+  <!-- Barra de progreso de lectura superior -->
+  <div class="fixed top-0 left-0 w-full h-1 z-50 bg-slate-900">
+    <div id="readingProgress" class="h-full bg-gradient-to-r from-cyan-400 via-sky-500 to-emerald-400 w-0 transition-all duration-150"></div>
+  </div>
+
+  <!-- Navegación Fija (Sticky Navbar) -->
+  <header class="sticky top-1 z-40 mx-auto max-w-7xl px-3 sm:px-6 pt-2">
+    <nav class="glass-card rounded-2xl px-4 py-3 shadow-xl shadow-black/40 flex items-center justify-between gap-3">
+      <a href="#inicio" class="flex items-center gap-2.5 shrink-0 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-slate-950 font-extrabold shadow-lg shadow-cyan-500/25 group-hover:scale-105 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+          </svg>
+        </div>
+        <div>
+          <span class="block text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold">SISE • Proyecto Integrador 1</span>
+          <span class="block text-sm font-bold text-white leading-tight">Red Doméstica 192.168.0.0/24</span>
+        </div>
+      </a>
+
+      <!-- Enlaces de navegación desktop -->
+      <div class="hidden xl:flex items-center gap-1 text-xs font-medium text-slate-300">
+        <a href="#sec-intro" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 hover:text-cyan-300 transition">1-2. Caso</a>
+        <a href="#sec-fundamentos" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 hover:text-cyan-300 transition">3. Fundamentos</a>
+        <a href="#sec-diseno" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 hover:text-cyan-300 transition">4. Topología</a>
+        <a href="#sec-ip-dhcp" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 hover:text-cyan-300 transition">5-6. IP & DHCP</a>
+        <a href="#sec-conflictos" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 hover:text-cyan-300 transition">7. Conflictos</a>
+        <a href="#sec-seguridad" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 hover:text-cyan-300 transition">8-9. Seguridad</a>
+        <a href="#sec-preguntas" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 hover:text-cyan-300 transition">10. Análisis</a>
+        <a href="#sec-glosario" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 hover:text-cyan-300 transition">11-13. Glosario</a>
+        <a href="#sec-inventario" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 hover:text-cyan-300 transition">Inventario</a>
+      </div>
+
+      <!-- Botón menú móvil y modo presentación -->
+      <div class="flex items-center gap-2">
+        <button id="btnPresentationTip" onclick="togglePresentationBanner()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-semibold hover:bg-emerald-500/25 transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          Guía Exposición
+        </button>
+        <button id="mobileMenuBtn" aria-label="Abrir menú" class="xl:hidden p-2 rounded-xl bg-slate-800/90 text-slate-200 hover:text-cyan-400 border border-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Menú desplegable móvil -->
+    <div id="mobileMenu" class="hidden xl:hidden mt-2 glass-card rounded-2xl p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-medium">
+      <a href="#sec-intro" class="mobile-link p-2.5 rounded-xl bg-slate-900/80 hover:bg-cyan-500/20 text-slate-200">1-2. Introducción y Caso</a>
+      <a href="#sec-fundamentos" class="mobile-link p-2.5 rounded-xl bg-slate-900/80 hover:bg-cyan-500/20 text-slate-200">3. Fundamentos de Red</a>
+      <a href="#sec-diseno" class="mobile-link p-2.5 rounded-xl bg-slate-900/80 hover:bg-cyan-500/20 text-slate-200">4. Diseño y Topología</a>
+      <a href="#sec-ip-dhcp" class="mobile-link p-2.5 rounded-xl bg-slate-900/80 hover:bg-cyan-500/20 text-slate-200">5-6. IPv4 y DHCP</a>
+      <a href="#sec-conflictos" class="mobile-link p-2.5 rounded-xl bg-slate-900/80 hover:bg-cyan-500/20 text-slate-200">7. Conflictos de IP</a>
+      <a href="#sec-seguridad" class="mobile-link p-2.5 rounded-xl bg-slate-900/80 hover:bg-cyan-500/20 text-slate-200">8-9. Ciberseguridad</a>
+      <a href="#sec-preguntas" class="mobile-link p-2.5 rounded-xl bg-slate-900/80 hover:bg-cyan-500/20 text-slate-200">10. Preguntas Análisis</a>
+      <a href="#sec-glosario" class="mobile-link p-2.5 rounded-xl bg-slate-900/80 hover:bg-cyan-500/20 text-slate-200">11-13. Glosario y Ref.</a>
+      <a href="#sec-inventario" class="mobile-link p-2.5 rounded-xl bg-slate-900/80 hover:bg-cyan-500/20 text-slate-200">Inventario de dispositivos</a>
+    </div>
+
+    <!-- Banner opcional de ayuda para exposición -->
+    <div id="presentationBanner" class="hidden mt-2 rounded-2xl bg-gradient-to-r from-emerald-950/95 to-cyan-950/95 border border-emerald-500/40 p-3.5 text-xs text-emerald-100 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-mono font-bold">MODO EXPOSICIÓN</span>
+        <span>Usa el <strong>Simulador de Topología</strong> (Sección 4), el <strong>Simulador DORA</strong> (Sección 6) y el <strong>Auditor de Seguridad</strong> (Sección 8) en vivo durante tu sustentación en SISE.</span>
+      </div>
+      <button onclick="togglePresentationBanner()" class="text-emerald-300 hover:text-white font-semibold underline">Cerrar</button>
+    </div>
+  </header>
+
+  <!-- HERO ACADÉMICO -->
+  <section id="inicio" class="relative grid-bg pt-10 pb-16 px-4 sm:px-6 border-b border-slate-800/80 overflow-hidden">
+    <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[680px] h-[340px] bg-cyan-500/10 blur-[120px] rounded-full pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto relative">
+      <div class="flex flex-wrap items-center gap-2.5 mb-5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-mono font-semibold">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          PROYECTO INTEGRADOR 1
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-mono font-semibold">
+          CASO 1: RED DOMÉSTICA
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-mono">
+          Subred: 192.168.0.0/24 • Topología Estrella
+        </span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white max-w-4xl leading-[1.12]">
+        Diseño y Seguridad de una <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400">Red Doméstica</span>
+      </h1>
+      <p class="mt-4 text-slate-300 text-base sm:text-lg max-w-3xl leading-relaxed">
+        Documentación técnica e interactiva de arquitectura LAN/HAN doméstica, planificación de direccionamiento IPv4, asignación dinámica DHCP, resolución de conflictos y endurecimiento de ciberseguridad.
+      </p>
+
+      <!-- Tarjetas de Metadatos Académicos -->
+      <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-l-cyan-400">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400">Institución</div>
+          <div class="mt-1 text-lg font-extrabold text-white flex items-center gap-2">
+            <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+            SISE
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-l-sky-400">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400">Curso</div>
+          <div class="mt-1 text-base font-bold text-white">Proyecto Integrador 1</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-l-emerald-400">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400">Docente</div>
+          <div class="mt-1 text-base font-bold text-white">Eduardo Antonio Angeles Andave</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-l-indigo-400">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400">Integrantes del Equipo</div>
+          <div class="mt-1 text-sm font-semibold text-cyan-200 leading-snug">
+            Asuaje • Rodríguez • Morales • Céspedes • Yalan
+          </div>
+        </div>
+      </div>
+
+      <!-- Métricas rápidas del proyecto -->
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 px-4 py-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400">Equipos Finales</div>
+            <div class="text-xl font-extrabold text-white">8 Dispositivos</div>
+          </div>
+          <span class="text-xs font-mono px-2 py-1 rounded bg-cyan-500/10 text-cyan-400">LAN/WLAN</span>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 px-4 py-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400">Gateway Central</div>
+            <div class="text-lg font-mono font-bold text-emerald-400">192.168.0.1</div>
+          </div>
+          <span class="text-xs font-mono px-2 py-1 rounded bg-emerald-500/10 text-emerald-400">/24</span>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 px-4 py-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400">Pool Dinámico</div>
+            <div class="text-sm font-mono font-bold text-sky-300">.100 — .150</div>
+          </div>
+          <span class="text-xs font-mono px-2 py-1 rounded bg-sky-500/10 text-sky-400">DHCP</span>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 px-4 py-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400">Cifrado Inalámbrico</div>
+            <div class="text-base font-bold text-amber-300">WPA3 / WPA2</div>
+          </div>
+          <span class="text-xs font-mono px-2 py-1 rounded bg-amber-500/10 text-amber-400">AES</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-20">
+
+    <!-- SECCIÓN 1 Y 2: INTRODUCCIÓN Y SITUACIÓN PLANTEADA -->
+    <section id="sec-intro" class="scroll-mt-24 space-y-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800 pb-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">Secciones 01 & 02</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Introducción, Situación Planteada y Necesidades</h2>
+        </div>
+        <span class="text-xs font-mono text-slate-400 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800">Escenario: Vivienda Familiar Conectada</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Texto Introducción -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-sm font-mono">01</span>
+            Contexto del Proyecto
+          </h3>
+          <p class="text-slate-300 leading-relaxed text-sm sm:text-base">
+            Una red informática permite que varios dispositivos se comuniquen y compartan recursos, como archivos, impresoras y una conexión a Internet. En una vivienda, una red bien organizada facilita el estudio, el trabajo, el entretenimiento y la comunicación.
+          </p>
+          <p class="text-slate-300 leading-relaxed text-sm sm:text-base">
+            En este proyecto se plantea una red doméstica para una familia que utiliza <strong>computadoras, celulares, un Smart TV, una impresora y una tableta</strong>. Se propone conectar los equipos mediante un <strong>router inalámbrico</strong>, combinando conexiones cableadas y Wi‑Fi. Además de describir la instalación, se explican los conceptos que justifican cada decisión y los riesgos que deben prevenirse.
+          </p>
+        </div>
+
+        <!-- Tarjeta Objetivo del Proyecto -->
+        <div class="lg:col-span-5 rounded-2xl bg-gradient-to-br from-cyan-950/90 via-slate-900 to-emerald-950/80 border border-cyan-400/35 p-6 flex flex-col justify-between shadow-xl">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-400/15 text-cyan-300 text-xs font-mono font-semibold mb-4">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              OBJETIVO DEL PROYECTO
+            </div>
+            <p class="text-white text-base sm:text-lg font-semibold leading-relaxed">
+              “Diseñar una red doméstica sencilla, estable y segura, comprendiendo el papel del router, las direcciones IP, DHCP, la topología, los medios de transmisión y las medidas básicas de ciberseguridad.”
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-cyan-500/20 text-xs text-cyan-200/80 flex items-center justify-between">
+            <span>Enfoque: Simplicidad + Estabilidad + Seguridad</span>
+            <span class="font-mono">Caso 1</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- SECCIÓN 3: FUNDAMENTOS DE REDES INFORMÁTICAS -->
+    <section id="sec-fundamentos" class="scroll-mt-24 space-y-8">
+      <div class="border-b border-slate-800 pb-4">
+        <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">Sección 03</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">¿Qué es una Red Informática? Fundamentos y Alcance</h2>
+      </div>
+
+      <!-- Definición y Utilidades -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-mono text-cyan-400 uppercase font-semibold">Definición Fundamental</span>
+            <h3 class="text-xl font-bold text-white mt-1 mb-3">Concepto de Red Informática</h3>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              Una red informática es un conjunto de dos o más dispositivos conectados por medios físicos o inalámbricos para intercambiar datos y compartir servicios. Los dispositivos pueden ser computadoras, teléfonos, impresoras, televisores inteligentes, servidores y equipos de comunicación.
+            </p>
+          </div>
+          <div class="mt-6 p-4 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-400">
+            En nuestro caso doméstico, la red integra <span class="text-cyan-300 font-semibold">medios físicos (Ethernet UTP)</span> y <span class="text-emerald-300 font-semibold">medios inalámbricos (Wi‑Fi)</span> bajo un mismo segmento lógico.
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 glass-card rounded-2xl p-6">
+          <span class="text-xs font-mono text-emerald-400 uppercase font-semibold">Sección 3.1</span>
+          <h3 class="text-xl font-bold text-white mt-1 mb-4">¿Para qué sirve una red?</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xs font-bold shrink-0">1</span>
+              <span class="text-sm text-slate-200">Compartir una conexión a Internet entre varios dispositivos.</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xs font-bold shrink-0">2</span>
+              <span class="text-sm text-slate-200">Compartir recursos, por ejemplo una impresora o archivos autorizados.</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xs font-bold shrink-0">3</span>
+              <span class="text-sm text-slate-200">Facilitar la comunicación y el intercambio de información.</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xs font-bold shrink-0">4</span>
+              <span class="text-sm text-slate-200">Centralizar la administración de conexiones y políticas de seguridad.</span>
+            </div>
+            <div class="sm:col-span-2 p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold shrink-0">5</span>
+              <span class="text-sm text-slate-200">Permitir que distintos equipos trabajen dentro de una misma red local.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.2 Tipos de redes según su alcance -->
+      <div class="glass-card rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-mono text-cyan-400 uppercase font-semibold">Sección 3.2 • Clasificación Geográfica</span>
+            <h3 class="text-xl font-bold text-white mt-0.5">Tipos de Redes según su Alcance</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="filterNetTypes('all')" data-net-btn="all" class="net-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition">Todas (7)</button>
+            <button onclick="filterNetTypes('project')" data-net-btn="project" class="net-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-emerald-300 border border-emerald-500/30 hover:bg-slate-700 transition">Aplican al Proyecto (4)</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-900/95 text-slate-300 border-b border-slate-800 text-xs uppercase font-mono">
+                <th class="py-3 px-4">Tipo</th>
+                <th class="py-3 px-4">Significado y alcance</th>
+                <th class="py-3 px-4">Ejemplo</th>
+                <th class="py-3 px-4">Relación con el Caso</th>
+              </tr>
+            </thead>
+            <tbody id="netTypesBody" class="divide-y divide-slate-800/80">
+              <tr data-applies="no" class="hover:bg-slate-800/30 transition">
+                <td class="py-3 px-4 font-mono font-bold text-slate-300">PAN</td>
+                <td class="py-3 px-4 text-slate-300">Red de área personal; conecta dispositivos muy próximos a una persona.</td>
+                <td class="py-3 px-4 text-slate-400">Celular conectado a audífonos Bluetooth.</td>
+                <td class="py-3 px-4"><span class="text-xs text-slate-500 font-mono">Alcance menor</span></td>
+              </tr>
+              <tr data-applies="yes" class="bg-emerald-950/20 hover:bg-emerald-950/30 transition">
+                <td class="py-3 px-4 font-mono font-extrabold text-emerald-400">LAN</td>
+                <td class="py-3 px-4 text-slate-200">Red de área local; cubre un espacio limitado, como una casa, aula u oficina.</td>
+                <td class="py-3 px-4 text-slate-300">Computadoras conectadas dentro de una vivienda.</td>
+                <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Base del diseño</span></td>
+              </tr>
+              <tr data-applies="yes" class="bg-emerald-950/20 hover:bg-emerald-950/30 transition">
+                <td class="py-3 px-4 font-mono font-extrabold text-emerald-400">WLAN</td>
+                <td class="py-3 px-4 text-slate-200">LAN inalámbrica; utiliza Wi‑Fi en lugar de depender exclusivamente de cables.</td>
+                <td class="py-3 px-4 text-slate-300">Celulares y Smart TV conectados al router.</td>
+                <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Segmento Wi‑Fi</span></td>
+              </tr>
+              <tr data-applies="yes" class="bg-cyan-950/25 hover:bg-cyan-950/35 transition">
+                <td class="py-3 px-4 font-mono font-extrabold text-cyan-300">HAN</td>
+                <td class="py-3 px-4 text-slate-200">Red de área doméstica; red local diseñada para una vivienda.</td>
+                <td class="py-3 px-4 text-cyan-200 font-medium">La red propuesta en este proyecto.</td>
+                <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/25 text-cyan-200 border border-cyan-400/40">Tipo Principal</span></td>
+              </tr>
+              <tr data-applies="yes" class="bg-emerald-950/20 hover:bg-emerald-950/30 transition">
+                <td class="py-3 px-4 font-mono font-extrabold text-sky-400">SOHO</td>
+                <td class="py-3 px-4 text-slate-200">Entorno de pequeña oficina u oficina en casa; redes de pocos usuarios y equipos.</td>
+                <td class="py-3 px-4 text-slate-300">Una oficina pequeña instalada en una vivienda.</td>
+                <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">Entorno afín</span></td>
+              </tr>
+              <tr data-applies="no" class="hover:bg-slate-800/30 transition">
+                <td class="py-3 px-4 font-mono font-bold text-slate-300">MAN</td>
+                <td class="py-3 px-4 text-slate-300">Red de área metropolitana; interconecta redes en una ciudad o zona urbana.</td>
+                <td class="py-3 px-4 text-slate-400">Red que enlaza sedes dentro de una ciudad.</td>
+                <td class="py-3 px-4"><span class="text-xs text-slate-500 font-mono">Escala ciudad</span></td>
+              </tr>
+              <tr data-applies="no" class="hover:bg-slate-800/30 transition">
+                <td class="py-3 px-4 font-mono font-bold text-slate-300">WAN</td>
+                <td class="py-3 px-4 text-slate-300">Red de área amplia; conecta redes a grandes distancias.</td>
+                <td class="py-3 px-4 text-slate-400">Internet es el ejemplo más conocido.</td>
+                <td class="py-3 px-4"><span class="text-xs text-slate-500 font-mono">Salida externa</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300 bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
+          <strong>Síntesis de clasificación:</strong> La propuesta es una <span class="text-cyan-300 font-semibold">LAN doméstica (HAN)</span>. Como utiliza Wi‑Fi, también es una <span class="text-emerald-300 font-semibold">WLAN</span>. El término <span class="text-sky-300 font-semibold">SOHO</span> puede describir el tipo de entorno pequeño, aunque el escenario principal es una vivienda.
+        </p>
+      </div>
+
+      <!-- 3.3 Elementos básicos de una red -->
+      <div class="space-y-4">
+        <div>
+          <span class="text-xs font-mono text-cyan-400 uppercase font-semibold">Sección 3.3 • Arquitectura</span>
+          <h3 class="text-xl font-bold text-white mt-0.5">Elementos Básicos de una Red</h3>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="glass-card glass-card-hover rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center font-bold mb-3">💻</div>
+            <h4 class="font-bold text-white text-base">Dispositivos finales</h4>
+            <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">Computadoras, celulares, impresoras, tabletas y televisores que originan o consumen los datos de la red.</p>
+          </div>
+          <div class="glass-card glass-card-hover rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-bold mb-3">🌐</div>
+            <h4 class="font-bold text-white text-base">Router</h4>
+            <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">Interconecta la red doméstica con otras redes, normalmente Internet, y suele ofrecer funciones de DHCP, NAT, firewall y punto de acceso Wi‑Fi.</p>
+          </div>
+          <div class="glass-card glass-card-hover rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center font-bold mb-3">🔀</div>
+            <h4 class="font-bold text-white text-base">Switch</h4>
+            <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">Permite conectar varios equipos por cable dentro de una LAN. En muchos routers domésticos ya viene integrado.</p>
+          </div>
+          <div class="glass-card glass-card-hover rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center font-bold mb-3">📡</div>
+            <h4 class="font-bold text-white text-base">Punto de acceso inalámbrico</h4>
+            <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">Permite que los dispositivos Wi‑Fi se incorporen a la red local; también suele estar integrado en el router.</p>
+          </div>
+          <div class="glass-card glass-card-hover rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center font-bold mb-3">🔌</div>
+            <h4 class="font-bold text-white text-base">Medio de transmisión</h4>
+            <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">Canal físico o inalámbrico por donde viajan los datos: cable Ethernet (UTP) o señales de radio Wi‑Fi.</p>
+          </div>
+          <div class="glass-card glass-card-hover rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center font-bold mb-3">🧭</div>
+            <h4 class="font-bold text-white text-base">Direcciones y protocolos</h4>
+            <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">Reglas y datos lógicos (como IPv4 y DHCP) que permiten identificar equipos y transportar información.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: DISEÑO PROPUESTO Y DIAGRAMA INTERACTIVO EN ESTRELLA -->
+    <section id="sec-diseno" class="scroll-mt-24 space-y-8">
+      <div class="border-b border-slate-800 pb-4">
+        <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">Sección 04</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Diseño Propuesto y Topología Física en Estrella</h2>
+      </div>
+
+      <!-- 4.1 y 4.2 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <span class="text-xs font-mono text-cyan-400 uppercase font-semibold">Sección 4.1</span>
+          <h3 class="text-xl font-bold text-white">Tipo de Red y Topología en Estrella</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Se elige una <strong>LAN doméstica (HAN) con topología física en estrella</strong>. En una estrella, los dispositivos se conectan a un punto central —en este caso, el router o el switch integrado en él—. Esta organización es adecuada para una vivienda porque facilita la instalación, la administración y la identificación de fallas.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+              <div class="text-xs font-bold text-emerald-300 uppercase mb-1">✔ Tolerancia individual</div>
+              <p class="text-xs text-slate-300 leading-relaxed">Si un cable de una computadora se desconecta, normalmente los demás dispositivos continúan comunicándose.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/25">
+              <div class="text-xs font-bold text-rose-300 uppercase mb-1">⚠ Punto central crítico</div>
+              <p class="text-xs text-slate-300 leading-relaxed">Si el router deja de funcionar, la mayoría de las conexiones de la red doméstica se interrumpen porque depende de ese equipo central.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <span class="text-xs font-mono text-emerald-400 uppercase font-semibold">Sección 4.2</span>
+          <h3 class="text-xl font-bold text-white">¿Por qué utilizar un Router Inalámbrico?</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            El router doméstico reúne varias funciones en un solo equipo: conecta la LAN con Internet, permite conexiones Ethernet, ofrece Wi‑Fi y asigna direcciones IP mediante DHCP, reduciendo equipos y simplificando la configuración.
+          </p>
+          <ul class="space-y-2.5 text-sm">
+            <li class="flex items-start gap-2.5">
+              <span class="text-cyan-400 font-bold">▸</span>
+              <span class="text-slate-200"><strong>Centraliza la conexión:</strong> los equipos comparten una salida a Internet.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-cyan-400 font-bold">▸</span>
+              <span class="text-slate-200"><strong>Combina cable y Wi‑Fi:</strong> permite elegir el medio más conveniente para cada dispositivo.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-cyan-400 font-bold">▸</span>
+              <span class="text-slate-200"><strong>Administra direcciones IP:</strong> evita tener que configurar manualmente cada celular o computadora.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-cyan-400 font-bold">▸</span>
+              <span class="text-slate-200"><strong>Incluye funciones de protección:</strong> muchos modelos incorporan firewall, red de invitados y controles de administración.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 4.3 Medios de conexión: Ethernet vs Wi-Fi -->
+      <div class="glass-card rounded-2xl p-6 space-y-4">
+        <div>
+          <span class="text-xs font-mono text-cyan-400 uppercase font-semibold">Sección 4.3</span>
+          <h3 class="text-xl font-bold text-white mt-0.5">Medios de Conexión: Ethernet vs. Wi‑Fi</h3>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-900/95 text-slate-300 border-b border-slate-800 text-xs uppercase font-mono">
+                <th class="py-3.5 px-4">Medio</th>
+                <th class="py-3.5 px-4">Cómo funciona</th>
+                <th class="py-3.5 px-4">Ventajas</th>
+                <th class="py-3.5 px-4">Uso recomendado</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80">
+              <tr class="hover:bg-slate-800/40">
+                <td class="py-3.5 px-4 font-bold text-cyan-300">Ethernet (cable UTP)</td>
+                <td class="py-3.5 px-4 text-slate-300">Transporta datos mediante señales eléctricas por pares trenzados; utiliza puertos RJ‑45.</td>
+                <td class="py-3.5 px-4 text-slate-300">Conexión estable, baja latencia y menos interferencias de radio.</td>
+                <td class="py-3.5 px-4 text-slate-200">Computadoras de escritorio y, si es posible, impresora o Smart TV.</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40">
+                <td class="py-3.5 px-4 font-bold text-emerald-300">Wi‑Fi</td>
+                <td class="py-3.5 px-4 text-slate-300">Transmite datos mediante ondas de radio entre el dispositivo y el punto de acceso.</td>
+                <td class="py-3.5 px-4 text-slate-300">Movilidad, comodidad y menos cableado.</td>
+                <td class="py-3.5 px-4 text-slate-200">Celulares, tableta y equipos que se desplazan.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300">
+          Se recomienda conectar las computadoras por cable UTP cuando estén cerca del router por su mayor estabilidad. Los celulares y la tableta necesitan movilidad (Wi‑Fi). El Smart TV puede usar Ethernet si está cerca del router; de lo contrario, Wi‑Fi.
+        </p>
+      </div>
+
+      <!-- 4.4 DIAGRAMA INTERACTIVO DE TOPOLOGÍA EN ESTRELLA -->
+      <div class="glass-card rounded-2xl p-6 border border-cyan-500/30 shadow-2xl space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono text-emerald-400 uppercase font-semibold">Sección 4.4 • Esquema Lógico Interactivo (192.168.0.0/24)</span>
+            <h3 class="text-xl font-bold text-white mt-0.5">Diagrama Interactivo de Topología en Estrella</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Haz clic sobre cualquier dispositivo o enlace para inspeccionar su IP, medio y estado, o simula fallos de red.</p>
+          </div>
+
+          <!-- Controles de simulación de fallos -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setTopologyMode('normal')" id="btnTopoNormal" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950 shadow transition">
+              ● Red Operativa
+            </button>
+            <button onclick="setTopologyMode('pc1fail')" id="btnTopoPc1" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-amber-300 border border-amber-500/30 hover:bg-slate-700 transition">
+              ⚡ Simular fallo cable PC 1
+            </button>
+            <button onclick="setTopologyMode('routerfail')" id="btnTopoRouter" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-rose-300 border border-rose-500/30 hover:bg-slate-700 transition">
+              💥 Simular fallo Router Central
+            </button>
+          </div>
+        </div>
+
+        <!-- Banner de estado de simulación -->
+        <div id="topoStatusAlert" class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 text-xs sm:text-sm text-emerald-200 flex items-center gap-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+          <span><strong>Estado Normal:</strong> Todos los dispositivos de la subred <code class="font-mono text-cyan-300">192.168.0.0/24</code> están conectados al Router central (<code class="font-mono text-cyan-300">192.168.0.1</code>) con salida activa a Internet.</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Lienzo SVG Interactivo -->
+          <div class="lg:col-span-8 bg-slate-950/90 rounded-2xl border border-slate-800 p-3 sm:p-4 overflow-hidden">
+            <svg viewBox="0 0 760 470" class="w-full h-auto select-none" role="img" aria-label="Diagrama de Topología en Estrella de la Red Doméstica">
+              <!-- Fondo sutil -->
+              <defs>
+                <radialGradient id="routerGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <!-- Leyenda superior izquierda -->
+              <g transform="translate(16, 16)">
+                <rect width="205" height="62" rx="10" fill="#0f172a" stroke="#1e293b"/>
+                <line x1="14" y1="22" x2="44" y2="22" stroke="#38bdf8" stroke-width="3"/>
+                <text x="52" y="26" fill="#cbd5e1" font-size="11" font-family="Inter">Ethernet UTP (Cableado)</text>
+                <line x1="14" y1="44" x2="44" y2="44" stroke="#34d399" stroke-width="2.5" stroke-dasharray="5 5"/>
+                <text x="52" y="48" fill="#cbd5e1" font-size="11" font-family="Inter">Wi‑Fi (Inalámbrico 802.11)</text>
+              </g>
+
+              <!-- Etiqueta Subred -->
+              <g transform="translate(560, 16)">
+                <rect width="184" height="36" rx="10" fill="#0f172a" stroke="#0891b2" stroke-opacity="0.5"/>
+                <text x="92" y="22" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="bold" font-family="JetBrains Mono">LAN: 192.168.0.0/24</text>
+              </g>
+
+              <!-- Líneas de conexión desde el centro (380, 235) -->
+              <!-- Internet (380, 58) -->
+              <line id="link-internet" x1="380" y1="92" x2="380" y2="195" stroke="#a855f7" stroke-width="3" class="animated-link"/>
+              
+              <!-- PC 1 (130, 145) - Ethernet -->
+              <line id="link-pc1" x1="175" y1="155" x2="335" y2="222" stroke="#38bdf8" stroke-width="3.5"/>
+              
+              <!-- PC 2 (130, 325) - Ethernet -->
+              <line id="link-pc2" x1="175" y1="315" x2="335" y2="248" stroke="#38bdf8" stroke-width="3.5"/>
+
+              <!-- Impresora (380, 410) - Fija .10 -->
+              <line id="link-printer" x1="380" y1="275" x2="380" y2="375" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="6 4"/>
+
+              <!-- 3 Celulares (625, 130) - Wi-Fi -->
+              <line id="link-phones" x1="580" y1="145" x2="425" y2="220" stroke="#34d399" stroke-width="2.5" class="animated-link"/>
+
+              <!-- Smart TV (645, 250) - Wi-Fi/Eth -->
+              <line id="link-tv" x1="595" y1="248" x2="430" y2="238" stroke="#34d399" stroke-width="2.5" class="animated-link"/>
+
+              <!-- Tableta (610, 370) - Wi-Fi -->
+              <line id="link-tablet" x1="565" y1="355" x2="420" y2="255" stroke="#34d399" stroke-width="2.5" class="animated-link"/>
+
+              <!-- Resplandor Router -->
+              <circle cx="380" cy="235" r="78" fill="url(#routerGlow)"/>
+
+              <!-- NODO: INTERNET (WAN) -->
+              <g onclick="selectTopoNode('internet')" class="cursor-pointer group">
+                <rect x="315" y="24" width="130" height="66" rx="14" fill="#1e1b4b" stroke="#a855f7" stroke-width="2"/>
+                <text x="380" y="50" text-anchor="middle" fill="#e9d5ff" font-size="13" font-weight="bold">☁️ INTERNET</text>
+                <text x="380" y="68" text-anchor="middle" fill="#c084fc" font-size="10" font-family="JetBrains Mono">Red WAN / ISP</text>
+              </g>
+
+              <!-- NODO CENTRAL: ROUTER WI-FI -->
+              <g id="node-router" onclick="selectTopoNode('router')" class="cursor-pointer">
+                <rect x="312" y="195" width="136" height="80" rx="16" fill="#083344" stroke="#22d3ee" stroke-width="3"/>
+                <text x="380" y="222" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">📡 ROUTER Wi‑Fi</text>
+                <text x="380" y="241" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="bold" font-family="JetBrains Mono">192.168.0.1</text>
+                <text x="380" y="259" text-anchor="middle" fill="#94a3b8" font-size="10">DHCP • NAT • Firewall</text>
+              </g>
+
+              <!-- NODO: PC 1 -->
+              <g id="node-pc1" onclick="selectTopoNode('pc1')" class="cursor-pointer">
+                <rect x="55" y="112" width="130" height="72" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                <text x="120" y="138" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold">🖥️ PC 1</text>
+                <text x="120" y="156" text-anchor="middle" fill="#38bdf8" font-size="11" font-family="JetBrains Mono">192.168.0.100</text>
+                <text x="120" y="172" text-anchor="middle" fill="#94a3b8" font-size="10">Ethernet UTP (RJ-45)</text>
+              </g>
+
+              <!-- NODO: PC 2 -->
+              <g id="node-pc2" onclick="selectTopoNode('pc2')" class="cursor-pointer">
+                <rect x="55" y="286" width="130" height="72" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                <text x="120" y="312" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold">🖥️ PC 2</text>
+                <text x="120" y="330" text-anchor="middle" fill="#38bdf8" font-size="11" font-family="JetBrains Mono">192.168.0.102</text>
+                <text x="120" y="346" text-anchor="middle" fill="#94a3b8" font-size="10">Ethernet UTP (RJ-45)</text>
+              </g>
+
+              <!-- NODO: IMPRESORA -->
+              <g id="node-printer" onclick="selectTopoNode('printer')" class="cursor-pointer">
+                <rect x="305" y="376" width="150" height="72" rx="14" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+                <text x="380" y="402" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="bold">🖨️ Impresora Red</text>
+                <text x="380" y="420" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold" font-family="JetBrains Mono">192.168.0.10 (Fija)</text>
+                <text x="380" y="436" text-anchor="middle" fill="#94a3b8" font-size="10">Wi‑Fi / Ethernet</text>
+              </g>
+
+              <!-- NODO: 3 CELULARES -->
+              <g id="node-phones" onclick="selectTopoNode('phones')" class="cursor-pointer">
+                <rect x="572" y="102" width="156" height="72" rx="14" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+                <text x="650" y="128" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold">📱 3 Celulares</text>
+                <text x="650" y="146" text-anchor="middle" fill="#34d399" font-size="11" font-family="JetBrains Mono">.101 / .103 / .104</text>
+                <text x="650" y="162" text-anchor="middle" fill="#94a3b8" font-size="10">Wi‑Fi • DHCP Dinámico</text>
+              </g>
+
+              <!-- NODO: SMART TV -->
+              <g id="node-tv" onclick="selectTopoNode('tv')" class="cursor-pointer">
+                <rect x="592" y="214" width="146" height="72" rx="14" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+                <text x="665" y="240" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold">📺 Smart TV</text>
+                <text x="665" y="258" text-anchor="middle" fill="#34d399" font-size="11" font-family="JetBrains Mono">192.168.0.105</text>
+                <text x="665" y="274" text-anchor="middle" fill="#94a3b8" font-size="10">Wi‑Fi o Ethernet</text>
+              </g>
+
+              <!-- NODO: TABLETA -->
+              <g id="node-tablet" onclick="selectTopoNode('tablet')" class="cursor-pointer">
+                <rect x="560" y="326" width="152" height="72" rx="14" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+                <text x="636" y="352" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold">📲 Tableta</text>
+                <text x="636" y="370" text-anchor="middle" fill="#34d399" font-size="11" font-family="JetBrains Mono">192.168.0.106</text>
+                <text x="636" y="386" text-anchor="middle" fill="#94a3b8" font-size="10">Wi‑Fi • DHCP Dinámico</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Panel de Inspección del Nodo Seleccionado -->
+          <div class="lg:col-span-4 bg-slate-900/90 rounded-2xl border border-slate-800 p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <span class="text-xs font-mono uppercase text-cyan-400 font-semibold">Inspector de Nodo</span>
+              <span id="nodeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-cyan-500/20 text-cyan-300">Central</span>
+            </div>
+            <div>
+              <h4 id="nodeTitle" class="text-lg font-extrabold text-white">📡 Router Inalámbrico</h4>
+              <p id="nodeSubtitle" class="text-xs font-mono text-emerald-400 mt-0.5">IP: 192.168.0.1 /24 (Puerta de Enlace)</p>
+            </div>
+            <p id="nodeDesc" class="text-sm text-slate-300 leading-relaxed">
+              Núcleo de la topología física en estrella. Integra el switch LAN, punto de acceso Wi‑Fi, servidor DHCP (rango .100–.150), traducción NAT y firewall perimetral hacia Internet.
+            </p>
+            <div class="space-y-2 pt-2 border-t border-slate-800 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Medio de conexión:</span>
+                <span id="nodeMedium" class="text-white font-semibold">WAN + Switch UTP + Wi‑Fi</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Asignación IP:</span>
+                <span id="nodeIpType" class="text-cyan-300 font-mono">Fija (Configuración Router)</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Estado actual:</span>
+                <span id="nodeState" class="text-emerald-400 font-semibold">● En línea</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5 & 6: DIRECCIONAMIENTO IP Y PROTOCOLO DHCP -->
+    <section id="sec-ip-dhcp" class="scroll-mt-24 space-y-8">
+      <div class="border-b border-slate-800 pb-4">
+        <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">Secciones 05 & 06</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Direccionamiento IP (192.168.0.0/24) y Protocolo DHCP</h2>
+      </div>
+
+      <!-- 5.1 y 5.2 Desglose técnico de la subred -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-6 space-y-4">
+          <span class="text-xs font-mono text-cyan-400 uppercase font-semibold">Sección 5.1 & 5.2</span>
+          <h3 class="text-xl font-bold text-white">¿Qué es una Dirección IP y qué significa 192.168.0.1/24?</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Una <strong>dirección IP (Internet Protocol)</strong> es un identificador lógico que permite localizar una interfaz de red y dirigir paquetes de datos hacia ella. En IPv4 se representa con cuatro números separados por puntos (ej. <code class="font-mono text-cyan-300">192.168.0.10</code>). Funciona como una dirección postal, aunque no es permanente y hacia Internet se comparte mediante <strong>NAT</strong>.
+          </p>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            El sufijo <code class="font-mono text-emerald-300">/24</code> indica que los primeros 24 bits corresponden a la parte de red, equivalente a la máscara <code class="font-mono text-emerald-300">255.255.255.0</code>. Las direcciones <code class="font-mono text-cyan-300">192.168.x.x</code> pertenecen a rangos privados IPv4 (RFC 1918) y no se enrutan directamente por Internet público.
+          </p>
+        </div>
+
+        <div class="lg:col-span-7 glass-card rounded-2xl p-6">
+          <h3 class="text-base font-bold text-white mb-4 flex items-center justify-between">
+            <span>Parámetros de la Subred Propuesta</span>
+            <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300">192.168.0.0/24</span>
+          </h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-900/95 text-slate-300 border-b border-slate-800 text-xs uppercase font-mono">
+                  <th class="py-2.5 px-3.5">Dato</th>
+                  <th class="py-2.5 px-3.5">Valor propuesto</th>
+                  <th class="py-2.5 px-3.5">Explicación</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/80 text-xs sm:text-sm">
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold text-white">Dirección de red</td>
+                  <td class="py-2.5 px-3.5 font-mono text-cyan-300">192.168.0.0</td>
+                  <td class="py-2.5 px-3.5 text-slate-300">Identifica la subred; no se asigna a un equipo.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold text-white">Máscara</td>
+                  <td class="py-2.5 px-3.5 font-mono text-cyan-300">255.255.255.0 (/24)</td>
+                  <td class="py-2.5 px-3.5 text-slate-300">Define qué parte de la dirección identifica la red.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold text-white">Router / puerta de enlace</td>
+                  <td class="py-2.5 px-3.5 font-mono text-emerald-300 font-bold">192.168.0.1</td>
+                  <td class="py-2.5 px-3.5 text-slate-300">Dirección a la que los equipos envían tráfico destinado a otras redes.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold text-white">Broadcast</td>
+                  <td class="py-2.5 px-3.5 font-mono text-amber-300">192.168.0.255</td>
+                  <td class="py-2.5 px-3.5 text-slate-300">Dirección de difusión de la subred; no se asigna a un host.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold text-white">Rango de hosts</td>
+                  <td class="py-2.5 px-3.5 font-mono text-sky-300">192.168.0.1–192.168.0.254</td>
+                  <td class="py-2.5 px-3.5 text-slate-300">Direcciones utilizables, siempre que no estén reservadas o duplicadas.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5.3 Asignación estática y dinámica -->
+      <div class="glass-card rounded-2xl p-6 space-y-5">
+        <div>
+          <span class="text-xs font-mono text-emerald-400 uppercase font-semibold">Sección 5.3 • Planificación de Direcciones</span>
+          <h3 class="text-xl font-bold text-white mt-0.5">Asignación Estática vs. Asignación Dinámica</h3>
+          <p class="text-sm text-slate-300 mt-1">
+            Una <strong>dirección estática</strong> se configura manualmente o se reserva para equipos que requieren una IP conocida (como la impresora). Una <strong>dirección dinámica</strong> se entrega automáticamente por DHCP durante un período llamado concesión o <em>lease</em>.
+          </p>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-900/95 text-slate-300 border-b border-slate-800 text-xs uppercase font-mono">
+                <th class="py-3 px-4">Equipo</th>
+                <th class="py-3 px-4">Dirección o rango</th>
+                <th class="py-3 px-4">Método sugerido</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80">
+              <tr>
+                <td class="py-3 px-4 font-bold text-white">Router</td>
+                <td class="py-3 px-4 font-mono text-cyan-300 font-bold">192.168.0.1</td>
+                <td class="py-3 px-4 text-slate-200">Fija (configuración del router)</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold text-white">Impresora</td>
+                <td class="py-3 px-4 font-mono text-amber-300 font-bold">192.168.0.10</td>
+                <td class="py-3 px-4 text-slate-200">Fija o reserva DHCP</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold text-white">PC 1, PC 2 y dispositivos móviles</td>
+                <td class="py-3 px-4 font-mono text-emerald-300 font-bold">192.168.0.100–192.168.0.150</td>
+                <td class="py-3 px-4 text-slate-200">Dinámica mediante DHCP</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rounded-xl bg-rose-500/10 border border-rose-500/30 p-4 flex items-start gap-3 text-xs sm:text-sm text-rose-100">
+          <svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <p>
+            <strong>Regla importante:</strong> No se debe asignar manualmente a un equipo una IP que el servidor DHCP pueda entregar a otro. Si se necesita una IP fija (como <code class="font-mono text-amber-300">192.168.0.10</code> para la impresora), conviene crear una <strong>reserva DHCP</strong> o excluir esa dirección del rango dinámico (<code class="font-mono text-emerald-300">.100–.150</code>).
+          </p>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 6: DHCP Y SIMULADOR DORA -->
+      <div class="glass-card rounded-2xl p-6 space-y-6 border border-emerald-500/25">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 space-y-3">
+            <span class="text-xs font-mono text-emerald-400 uppercase font-semibold">Sección 6.1, 6.2 & 6.5</span>
+            <h3 class="text-xl font-bold text-white">DHCP: Asignación Automática de Direcciones</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              <strong>DHCP (Dynamic Host Configuration Protocol)</strong> permite que un servidor entregue automáticamente la configuración necesaria para comunicarse: <strong>dirección IP, máscara de subred, puerta de enlace predeterminada y servidores DNS</strong>.
+            </p>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300">
+              <li>• Reduce el trabajo de configurar manualmente cada equipo.</li>
+              <li>• Disminuye errores de escritura en direcciones IP, máscaras y gateways.</li>
+              <li>• Administra un conjunto de direcciones disponibles y las presta por un tiempo (<em>lease</em>).</li>
+              <li>• Facilita que celulares, visitas y nuevos equipos se conecten al instante.</li>
+            </ul>
+            <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300">
+              <strong class="text-cyan-300">¿DHCP e IP son lo mismo?</strong> No. La <strong>IP</strong> es la dirección lógica asignada a una interfaz; <strong>DHCP</strong> es el protocolo que entrega esa dirección y parámetros automáticamente.
+            </div>
+          </div>
+
+          <!-- Ejemplo aplicado al proyecto -->
+          <div class="lg:col-span-6 bg-slate-900/90 rounded-2xl p-5 border border-slate-800 space-y-3">
+            <span class="text-xs font-mono text-cyan-400 uppercase font-semibold">Sección 6.4 • Caso Práctico</span>
+            <h4 class="text-base font-bold text-white">Ejemplo Aplicado: Celular conectándose al Wi‑Fi</h4>
+            <ol class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+              <li class="flex gap-2.5"><span class="font-mono text-cyan-400 font-bold">1.</span> Un celular de la vivienda se conecta a la red Wi‑Fi doméstica.</li>
+              <li class="flex gap-2.5"><span class="font-mono text-cyan-400 font-bold">2.</span> El celular solicita automáticamente una configuración de red.</li>
+              <li class="flex gap-2.5"><span class="font-mono text-cyan-400 font-bold">3.</span> El router (servidor DHCP) le ofrece una IP libre del pool: <code class="font-mono text-emerald-300">192.168.0.101</code>.</li>
+              <li class="flex gap-2.5"><span class="font-mono text-cyan-400 font-bold">4.</span> El router confirma la asignación y entrega máscara (<code class="font-mono">255.255.255.0</code>), gateway (<code class="font-mono">192.168.0.1</code>) y DNS.</li>
+              <li class="flex gap-2.5"><span class="font-mono text-cyan-400 font-bold">5.</span> El celular ya puede comunicarse con la LAN (ej. imprimir) y navegar en Internet.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Simulador Interactivo DORA (Sección 6.3) -->
+        <div class="pt-4 border-t border-slate-800 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-mono text-cyan-400 uppercase font-semibold">Sección 6.3 • Simulador Interactivo</span>
+              <h4 class="text-lg font-bold text-white">Proceso DORA de DHCP paso a paso</h4>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="prevDoraStep()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">← Anterior</button>
+              <button onclick="nextDoraStep()" class="px-3.5 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-xs font-bold text-slate-950 transition">Siguiente Paso →</button>
+            </div>
+          </div>
+
+          <!-- 4 tarjetas DORA -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <button onclick="setDoraStep(1)" id="dora-card-1" class="text-left p-4 rounded-xl border-2 border-cyan-400 bg-cyan-950/40 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-mono font-bold text-cyan-300">PASO 1 • CLIENTE → RED</span>
+                <span class="w-6 h-6 rounded-full bg-cyan-400 text-slate-950 font-extrabold text-xs flex items-center justify-center">D</span>
+              </div>
+              <div class="font-bold text-white text-base">Discover</div>
+              <p class="text-xs text-slate-300 mt-1">El dispositivo busca un servidor DHCP en la red mediante difusión.</p>
+            </button>
+
+            <button onclick="setDoraStep(2)" id="dora-card-2" class="text-left p-4 rounded-xl border border-slate-800 bg-slate-900/70 hover:border-slate-600 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-mono font-bold text-slate-400">PASO 2 • ROUTER → CLIENTE</span>
+                <span class="w-6 h-6 rounded-full bg-slate-800 text-slate-300 font-extrabold text-xs flex items-center justify-center">O</span>
+              </div>
+              <div class="font-bold text-white text-base">Offer</div>
+              <p class="text-xs text-slate-300 mt-1">El servidor ofrece una dirección IP (ej. 192.168.0.101) y parámetros.</p>
+            </button>
+
+            <button onclick="setDoraStep(3)" id="dora-card-3" class="text-left p-4 rounded-xl border border-slate-800 bg-slate-900/70 hover:border-slate-600 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-mono font-bold text-slate-400">PASO 3 • CLIENTE → ROUTER</span>
+                <span class="w-6 h-6 rounded-full bg-slate-800 text-slate-300 font-extrabold text-xs flex items-center justify-center">R</span>
+              </div>
+              <div class="font-bold text-white text-base">Request</div>
+              <p class="text-xs text-slate-300 mt-1">El dispositivo solicita utilizar la oferta seleccionada.</p>
+            </button>
+
+            <button onclick="setDoraStep(4)" id="dora-card-4" class="text-left p-4 rounded-xl border border-slate-800 bg-slate-900/70 hover:border-slate-600 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-mono font-bold text-slate-400">PASO 4 • ROUTER → CLIENTE</span>
+                <span class="w-6 h-6 rounded-full bg-slate-800 text-slate-300 font-extrabold text-xs flex items-center justify-center">A</span>
+              </div>
+              <div class="font-bold text-white text-base">Acknowledgment (ACK)</div>
+              <p class="text-xs text-slate-300 mt-1">El servidor confirma la asignación y establece el tiempo de concesión (lease).</p>
+            </button>
+          </div>
+
+          <!-- Detalle dinámico del paquete DORA -->
+          <div id="doraDetailBox" class="rounded-xl bg-slate-950/90 border border-cyan-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs sm:text-sm">
+            <div>
+              <span class="font-mono text-cyan-400 font-bold">PAQUETE ACTIVO: DHCP DISCOVER (Broadcast 255.255.255.255)</span>
+              <p class="text-slate-300 mt-1">El celular recién conectado envía: <em>“¿Hay algún servidor DHCP disponible en esta red local que pueda asignarme una IP?”</em></p>
+            </div>
+            <span class="shrink-0 px-3 py-1.5 rounded-lg bg-cyan-500/15 text-cyan-300 font-mono text-xs">Paso 1 de 4</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 7: CONFLICTOS DE DIRECCIONES IP -->
+    <section id="sec-conflictos" class="scroll-mt-24 space-y-8">
+      <div class="border-b border-slate-800 pb-4">
+        <span class="text-xs font-mono uppercase tracking-widest text-rose-400">Sección 07</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">¿Qué Ocurre Cuando Hay Dos Direcciones IP?</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 7.1 Problema de IP duplicada -->
+        <div class="lg:col-span-6 glass-card rounded-2xl p-6 space-y-4 border-t-4 border-t-rose-500">
+          <span class="text-xs font-mono text-rose-400 uppercase font-semibold">Sección 7.1 • Conflicto de Red</span>
+          <h3 class="text-xl font-bold text-white">Dos Dispositivos con la Misma IP</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Si dos dispositivos de una misma subred utilizan simultáneamente la misma dirección IPv4, se produce un <strong>conflicto de IP</strong>. La red no puede identificar de forma fiable cuál de los dos equipos debe recibir los paquetes destinados a esa dirección, provocando pérdida de conectividad, interrupciones o avisos de conflicto.
+          </p>
+          <div class="p-4 rounded-xl bg-rose-950/35 border border-rose-500/30 text-xs sm:text-sm text-rose-100">
+            <strong>Ejemplo práctico:</strong> Si la impresora tiene <code class="font-mono text-amber-300">192.168.0.10</code> y una computadora recibe por error esa misma dirección, ambos equipos competirán por el mismo identificador dentro de la LAN y la comunicación se volverá inestable.
+          </div>
+
+          <div class="pt-2">
+            <h4 class="text-sm font-bold text-white mb-2">7.2 ¿Cómo puede suceder?</h4>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300">
+              <li class="flex items-start gap-2"><span class="text-rose-400">•</span> Se configura manualmente una IP que ya está siendo utilizada.</li>
+              <li class="flex items-start gap-2"><span class="text-rose-400">•</span> Se asigna una IP fija dentro del rango que DHCP entrega automáticamente.</li>
+              <li class="flex items-start gap-2"><span class="text-rose-400">•</span> Se conecta un segundo router o servidor DHCP mal configurado y ambos entregan direcciones incompatibles.</li>
+              <li class="flex items-start gap-2"><span class="text-rose-400">•</span> Se restaura una configuración antigua o se clona la configuración de red de otro dispositivo.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 7.3 Solución y 7.4 Múltiples IP en un equipo -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="glass-card rounded-2xl p-6 space-y-3 border-t-4 border-t-emerald-500">
+            <span class="text-xs font-mono text-emerald-400 uppercase font-semibold">Sección 7.3 • Protocolo de Resolución</span>
+            <h3 class="text-xl font-bold text-white">¿Qué se debe hacer para solucionarlo?</h3>
+            <ol class="space-y-2 text-xs sm:text-sm text-slate-300">
+              <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0">1</span> Identificar qué dispositivos tienen la dirección duplicada revisando la configuración de red y la lista de clientes del router.</li>
+              <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0">2</span> Comprobar que el rango DHCP no incluya direcciones reservadas o configuradas manualmente.</li>
+              <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0">3</span> Cambiar la IP manual duplicada por una dirección libre y válida, o crear una reserva DHCP.</li>
+              <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0">4</span> Renovar la concesión DHCP o desconectar y volver a conectar el dispositivo si corresponde.</li>
+              <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0">5</span> Revisar que exista un solo servidor DHCP autorizado para esa subred, salvo configuración planificada.</li>
+            </ol>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 space-y-3">
+            <span class="text-xs font-mono text-cyan-400 uppercase font-semibold">Sección 7.4 • Aclaración Técnica</span>
+            <h3 class="text-lg font-bold text-white">¿Puede un dispositivo tener más de una IP?</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <strong>Sí.</strong> Un mismo dispositivo puede tener varias direcciones IP si cuenta con más de una interfaz de red (por ejemplo, Ethernet y Wi‑Fi), si se configuran varias IP en una interfaz, si participa en redes virtuales o si usa IPv4 e IPv6 simultáneamente.
+            </p>
+            <div class="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-xs sm:text-sm text-cyan-100">
+              <strong>Diferencia clave:</strong> Tener varias IP en un solo equipo puede ser válido y útil. Tener la misma IP duplicada en dos equipos de la misma subred suele generar un conflicto.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 8 & 9: SEGURIDAD DE LA RED Y CONFIGURACIÓN RECOMENDADA -->
+    <section id="sec-seguridad" class="scroll-mt-24 space-y-8">
+      <div class="border-b border-slate-800 pb-4">
+        <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">Secciones 08 & 09</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Seguridad de la Red Doméstica y Configuración Recomendada</h2>
+      </div>
+
+      <!-- 8.1 Auditor interactivo de las 10 medidas de protección -->
+      <div class="glass-card rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono text-emerald-400 uppercase font-semibold">Sección 8.1 • Auditoría Interactiva</span>
+            <h3 class="text-xl font-bold text-white mt-0.5">10 Medidas de Protección Recomendadas</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Marca o desmarca las medidas aplicadas en el router para evaluar el nivel de protección de la red doméstica.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="toggleAllSecurity(true)" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-semibold hover:bg-emerald-500/30 transition">Activar todas</button>
+            <button onclick="toggleAllSecurity(false)" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-700 transition">Desmarcar</button>
+          </div>
+        </div>
+
+        <!-- Barra de nivel de seguridad -->
+        <div class="bg-slate-950/90 rounded-xl p-4 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <span class="font-semibold text-slate-200">Nivel de Endurecimiento (Hardening): <strong id="secLevelLabel" class="text-emerald-400">Óptimo (10/10)</strong></span>
+            <span id="secPercentLabel" class="font-mono font-bold text-emerald-400">100%</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
+            <div id="secProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-300" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- Grid de 10 medidas interactivas -->
+        <div id="securityMeasuresGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Se renderiza dinámicamente con JS para permitir interacción fluida -->
+        </div>
+      </div>
+
+      <!-- 8.2 Peligros y 8.3 Hábitos seguros -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Matriz de riesgos -->
+        <div class="lg:col-span-8 glass-card rounded-2xl p-6 space-y-4">
+          <div>
+            <span class="text-xs font-mono text-rose-400 uppercase font-semibold">Sección 8.2 • Análisis de Amenazas</span>
+            <h3 class="text-xl font-bold text-white mt-0.5">Peligros que Puede Enfrentar una Red Doméstica</h3>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-900/95 text-slate-300 border-b border-slate-800 text-xs uppercase font-mono">
+                  <th class="py-3 px-3.5">Riesgo</th>
+                  <th class="py-3 px-3.5">Descripción</th>
+                  <th class="py-3 px-3.5">Consecuencia posible</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/80">
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-3.5 font-bold text-rose-300">Acceso no autorizado</td>
+                  <td class="py-3 px-3.5 text-slate-300">Una persona se conecta al Wi‑Fi sin permiso o entra al panel del router.</td>
+                  <td class="py-3 px-3.5 text-slate-200">Uso indebido de la conexión, acceso a recursos compartidos o cambios de configuración.</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-3.5 font-bold text-rose-300">Phishing</td>
+                  <td class="py-3 px-3.5 text-slate-300">Mensajes o páginas falsas intentan engañar al usuario para que entregue contraseñas.</td>
+                  <td class="py-3 px-3.5 text-slate-200">Robo de cuentas o información personal.</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-3.5 font-bold text-rose-300">Malware</td>
+                  <td class="py-3 px-3.5 text-slate-300">Software malicioso llega a un equipo mediante descargas, archivos o enlaces inseguros.</td>
+                  <td class="py-3 px-3.5 text-slate-200">Pérdida de datos, espionaje o funcionamiento anormal.</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-3.5 font-bold text-amber-300">Intercepción de datos</td>
+                  <td class="py-3 px-3.5 text-slate-300">Un atacante intenta observar comunicaciones en redes inseguras o mal configuradas.</td>
+                  <td class="py-3 px-3.5 text-slate-200">Exposición de información si no está protegida adecuadamente.</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-3.5 font-bold text-amber-300">Router desactualizado</td>
+                  <td class="py-3 px-3.5 text-slate-300">El equipo mantiene fallas de seguridad conocidas.</td>
+                  <td class="py-3 px-3.5 text-slate-200">Mayor posibilidad de explotación y control no autorizado.</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-3.5 font-bold text-amber-300">Dispositivo IoT vulnerable</td>
+                  <td class="py-3 px-3.5 text-slate-300">Un Smart TV u otro equipo inteligente utiliza claves débiles o software sin actualizar.</td>
+                  <td class="py-3 px-3.5 text-slate-200">Puede convertirse en punto de entrada a la red.</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-3.5 font-bold text-rose-300">Denegación de servicio</td>
+                  <td class="py-3 px-3.5 text-slate-300">Un equipo o servicio recibe tantas solicitudes que deja de responder correctamente.</td>
+                  <td class="py-3 px-3.5 text-slate-200">Interrupción temporal del acceso a servicios o Internet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 8.3 Hábitos seguros -->
+        <div class="lg:col-span-4 glass-card rounded-2xl p-6 flex flex-col justify-between border-t-4 border-t-cyan-400">
+          <div>
+            <span class="text-xs font-mono text-cyan-400 uppercase font-semibold">Sección 8.3 • Factor Humano</span>
+            <h3 class="text-xl font-bold text-white mt-0.5 mb-4">Hábitos Seguros para los Usuarios</h3>
+            <ul class="space-y-3 text-xs sm:text-sm text-slate-200">
+              <li class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                <span class="text-emerald-400 font-bold">✓</span>
+                <span>No compartir la contraseña principal del Wi‑Fi con personas que no la necesitan.</span>
+              </li>
+              <li class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                <span class="text-emerald-400 font-bold">✓</span>
+                <span>Evitar instalar programas o aplicaciones de fuentes desconocidas.</span>
+              </li>
+              <li class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                <span class="text-emerald-400 font-bold">✓</span>
+                <span>No abrir enlaces ni archivos inesperados, aunque parezcan provenir de conocidos.</span>
+              </li>
+              <li class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                <span class="text-emerald-400 font-bold">✓</span>
+                <span>Mantener actualizados el sistema operativo, el navegador y las aplicaciones.</span>
+              </li>
+              <li class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                <span class="text-emerald-400 font-bold">✓</span>
+                <span>No publicar ni enviar contraseñas por mensajes.</span>
+              </li>
+              <li class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                <span class="text-emerald-400 font-bold">✓</span>
+                <span>Revisar periódicamente los dispositivos conectados al router.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 9: CONFIGURACIÓN RECOMENDADA DEL CASO -->
+      <div class="glass-card rounded-2xl p-6 space-y-4 border border-cyan-500/25">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-mono text-cyan-400 uppercase font-semibold">Sección 09 • Hoja de Ruta Técnica</span>
+            <h3 class="text-xl font-bold text-white mt-0.5">Configuración Recomendada del Caso</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Resumen coherente con el diseño planteado (los nombres exactos de menú pueden variar según marca y modelo del router).</p>
+          </div>
+          <button onclick="copyRecommendedConfig()" class="self-start px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-semibold flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <span id="copyBtnText">Copiar Resumen</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-900/95 text-slate-300 border-b border-slate-800 text-xs uppercase font-mono">
+                <th class="py-3 px-4 w-1/3">Parámetro</th>
+                <th class="py-3 px-4">Configuración sugerida</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80">
+              <tr><td class="py-3 px-4 font-semibold text-white">Modo de red</td><td class="py-3 px-4 text-slate-200">LAN doméstica (HAN), con Wi‑Fi y Ethernet.</td></tr>
+              <tr><td class="py-3 px-4 font-semibold text-white">IP LAN del router</td><td class="py-3 px-4 font-mono text-cyan-300 font-bold">192.168.0.1</td></tr>
+              <tr><td class="py-3 px-4 font-semibold text-white">Máscara de subred</td><td class="py-3 px-4 font-mono text-cyan-300">255.255.255.0 (/24)</td></tr>
+              <tr><td class="py-3 px-4 font-semibold text-white">Servidor DHCP</td><td class="py-3 px-4 text-emerald-300 font-semibold">Activado en el router.</td></tr>
+              <tr><td class="py-3 px-4 font-semibold text-white">Rango DHCP</td><td class="py-3 px-4 font-mono text-emerald-300 font-bold">192.168.0.100 a 192.168.0.150</td></tr>
+              <tr><td class="py-3 px-4 font-semibold text-white">Impresora</td><td class="py-3 px-4 font-mono text-amber-300">192.168.0.10 fija o con reserva DHCP.</td></tr>
+              <tr><td class="py-3 px-4 font-semibold text-white">Puerta de enlace de los clientes</td><td class="py-3 px-4 font-mono text-cyan-300">192.168.0.1</td></tr>
+              <tr><td class="py-3 px-4 font-semibold text-white">DNS</td><td class="py-3 px-4 text-slate-200">Automático mediante DHCP o servidores DNS confiables configurados en el router.</td></tr>
+              <tr><td class="py-3 px-4 font-semibold text-white">Seguridad Wi‑Fi</td><td class="py-3 px-4 text-emerald-300 font-semibold">WPA3 o WPA2-AES, con contraseña robusta.</td></tr>
+              <tr><td class="py-3 px-4 font-semibold text-white">Administración</td><td class="py-3 px-4 text-slate-200">Cambiar clave predeterminada, actualizar firmware y desactivar administración remota si no se utiliza.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 10: PREGUNTAS DE ANÁLISIS Y RESPUESTAS DESARROLLADAS -->
+    <section id="sec-preguntas" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800 pb-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">Sección 10</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Preguntas de Análisis y Respuestas Desarrolladas</h2>
+        </div>
+        <button onclick="toggleAllAccordions()" class="self-start px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-slate-700 transition">
+          Expandir / Contraer todas
+        </button>
+      </div>
+
+      <div id="qaAccordionContainer" class="space-y-3">
+        <!-- Se genera dinámicamente con las 6 preguntas exactas del documento -->
+      </div>
+    </section>
+
+    <!-- SECCIÓN 11, 12 & 13: CONCLUSIÓN, GLOSARIO BUSCABLE Y REFERENCIAS -->
+    <section id="sec-glosario" class="scroll-mt-24 space-y-12">
+      <!-- Sección 11: Conclusión -->
+      <div class="space-y-6">
+        <div class="border-b border-slate-800 pb-4">
+          <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">Sección 11</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Conclusión del Proyecto</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 glass-card rounded-2xl p-6 space-y-4 text-sm sm:text-base text-slate-300 leading-relaxed">
+            <p>
+              El diseño propuesto permite conectar los dispositivos de una vivienda mediante una <strong>LAN doméstica con topología en estrella</strong>. El router funciona como punto central, proporciona acceso a Internet y puede administrar las direcciones IP mediante DHCP. La combinación de Ethernet y Wi‑Fi ofrece estabilidad para los equipos fijos y movilidad para los portátiles.
+            </p>
+            <p>
+              La correcta planificación del direccionamiento —router <code class="font-mono text-cyan-300">192.168.0.1</code>, impresora <code class="font-mono text-amber-300">192.168.0.10</code> y rango DHCP <code class="font-mono text-emerald-300">192.168.0.100–192.168.0.150</code>— ayuda a mantener el orden y evita conflictos si se configura adecuadamente. Finalmente, la seguridad no depende solo de una contraseña: requiere cifrado, actualizaciones, credenciales administrativas seguras, firewall y buenos hábitos de los usuarios.
+            </p>
+          </div>
+
+          <div class="lg:col-span-5 rounded-2xl bg-gradient-to-br from-emerald-950/90 via-slate-900 to-cyan-950/90 border border-emerald-400/35 p-6 flex flex-col justify-center">
+            <span class="text-xs font-mono uppercase tracking-wider text-emerald-300 font-bold mb-2">💡 IDEA PRINCIPAL</span>
+            <p class="text-white text-base sm:text-lg font-semibold leading-relaxed">
+              “Una red doméstica eficiente no consiste únicamente en conectar dispositivos: también requiere comprender cómo se identifican, cómo reciben su configuración, cómo intercambian datos y qué medidas protegen la información.”
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sección 12: Glosario Interactivo Buscable -->
+      <div class="glass-card rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono text-cyan-400 uppercase font-semibold">Sección 12 • 16 Términos Clave</span>
+            <h2 class="text-2xl font-extrabold text-white mt-0.5">Glosario Técnico Interactivo</h2>
+          </div>
+          <div class="relative w-full md:w-80">
+            <input type="text" id="glossarySearch" oninput="filterGlossary()" placeholder="Buscar término (ej. DHCP, NAT, UTP)..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white placeholder-slate-500" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+        </div>
+
+        <div id="glossaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <!-- Renderizado dinámico con los 16 términos exactos -->
+        </div>
+        <div id="glossaryEmpty" class="hidden text-center py-6 text-sm text-slate-400">
+          No se encontraron términos que coincidan con tu búsqueda.
+        </div>
+      </div>
+
+      <!-- Sección 13: Referencias para ampliar el aprendizaje -->
+      <div class="glass-card rounded-2xl p-6 space-y-4">
+        <div>
+          <span class="text-xs font-mono text-cyan-400 uppercase font-semibold">Sección 13 • Bibliografía y Estándares</span>
+          <h2 class="text-xl font-bold text-white mt-0.5">Referencias para Ampliar el Aprendizaje</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Los conceptos de este documento corresponden a fundamentos generales de redes IPv4, Ethernet, Wi‑Fi y seguridad doméstica. Fuentes técnicas recomendadas:
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="font-bold text-cyan-300">Cisco Networking Academy</div>
+            <p class="text-slate-400 mt-1">Recursos introductorios de redes y fundamentos de conectividad.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="font-bold text-cyan-300">RFC 2131</div>
+            <p class="text-slate-400 mt-1">Dynamic Host Configuration Protocol (DHCP), especificación técnica del protocolo.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="font-bold text-cyan-300">RFC 1918</div>
+            <p class="text-slate-400 mt-1">Address Allocation for Private Internets, rangos de direcciones IPv4 privadas.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="font-bold text-emerald-300">Wi‑Fi Alliance</div>
+            <p class="text-slate-400 mt-1">Información técnica sobre protocolos de seguridad WPA2 y WPA3.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 md:col-span-2">
+            <div class="font-bold text-emerald-300">CISA (Cybersecurity and Infrastructure Security Agency)</div>
+            <p class="text-slate-400 mt-1">Recomendaciones oficiales de seguridad para routers y redes domésticas.</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-4 text-xs text-slate-400">
+          <strong>Nota académica:</strong> Las direcciones y configuraciones presentadas son una propuesta para el caso práctico. La disponibilidad de funciones concretas depende del modelo de router y de los dispositivos utilizados.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN FINAL: INVENTARIO Y ADMINISTRACIÓN DE DISPOSITIVOS -->
+    <section id="sec-inventario" class="scroll-mt-24 space-y-8">
+      <div class="border-b border-slate-800 pb-4">
+        <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">Sección final</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Inventario y Administración de Dispositivos</h2>
+        <p class="text-sm text-slate-300 mt-2">Consulta, agrega, modifica o elimina los equipos de la red doméstica. Puedes identificarlos por su ID y dirección IP.</p>
+      </div>
+
+      <!-- Situación planteada e inventario de dispositivos -->
+      <div class="glass-card rounded-2xl p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm font-mono">02</span>
+              Situación Planteada e Inventario de Dispositivos
+            </h3>
+            <p class="text-sm text-slate-300 mt-1">
+              Vivienda donde distintos integrantes necesitan conectarse simultáneamente para acceder a Internet, comunicarse entre dispositivos y compartir la impresora sin configuraciones manuales complejas.
+            </p>
+          </div>
+          <!-- Filtro rápido por medio de conexión -->
+          <div class="flex items-center gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800 self-start">
+            <button onclick="filterDevices('all')" data-dev-filter="all" class="dev-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950 transition">Todos (8)</button>
+            <button onclick="filterDevices('ethernet')" data-dev-filter="ethernet" class="dev-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">Ethernet</button>
+            <button onclick="filterDevices('wifi')" data-dev-filter="wifi" class="dev-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">Wi‑Fi</button>
+          </div>
+        </div>
+
+        <!-- Administración CRUD del inventario con JSON -->
+        <div class="grid grid-cols-1 xl:grid-cols-5 gap-5">
+          <div class="xl:col-span-2 rounded-2xl bg-slate-950/70 border border-slate-800 p-5 space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Gestión de inventario</span>
+                <h4 class="text-lg font-bold text-white mt-1" id="deviceFormTitle">Agregar dispositivo</h4>
+              </div>
+              <span class="text-xs px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-300">CRUD + JSON</span>
+            </div>
+            <form id="deviceForm" class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <label class="block text-xs text-slate-400">ID (automático)
+                  <input id="deviceId" type="text" readonly class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-mono text-cyan-300" value="9" />
+                </label>
+                <label class="block text-xs text-slate-400">Cantidad
+                  <input id="deviceQuantity" type="number" min="1" max="99" required value="1" class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+                </label>
+              </div>
+              <label class="block text-xs text-slate-400">Nombre del dispositivo
+                <input id="deviceName" type="text" maxlength="70" required placeholder="Ej. Laptop" class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500" />
+              </label>
+              <label class="block text-xs text-slate-400">Dirección IPv4
+                <input id="deviceIp" type="text" required inputmode="decimal" placeholder="192.168.0.107" pattern="^(25[0-4]|2[0-4]\d|1?\d?\d)(\.(25[0-4]|2[0-4]\d|1?\d?\d)){3}$" class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-mono text-emerald-300 placeholder-slate-500" />
+              </label>
+              <label class="block text-xs text-slate-400">Uso principal
+                <input id="deviceUse" type="text" maxlength="100" required placeholder="Estudio, trabajo, streaming..." class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500" />
+              </label>
+              <label class="block text-xs text-slate-400">Tipo de conexión
+                <select id="deviceConnection" class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white">
+                  <option value="wifi">Wi-Fi</option><option value="ethernet">Ethernet</option><option value="ethernet wifi">Ethernet o Wi-Fi</option>
+                </select>
+              </label>
+              <label class="block text-xs text-slate-400">Imagen del dispositivo (automática)
+                <input id="deviceImage" type="text" maxlength="300" placeholder="Automática según el dispositivo" class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500" />
+                <span class="block mt-1 text-[11px] text-slate-500">Deja este campo vacío para asignar la imagen automáticamente. También puedes escribir una ruta personalizada.</span>
+              </label>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button id="deviceSaveBtn" type="submit" class="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition">＋ Agregar dispositivo</button>
+                <button type="button" onclick="resetDeviceForm()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">Limpiar</button>
+              </div>
+              <p id="deviceFormMessage" role="status" class="text-xs text-slate-400" aria-live="polite">El ID se genera automáticamente. La IP debe pertenecer a la subred 192.168.0.0/24.</p>
+            </form>
+          </div>
+
+          <div class="xl:col-span-3 space-y-4">
+            <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <label for="deviceIdSelector" class="block text-xs text-slate-400 mb-1">Consultar / modificar / eliminar por ID</label>
+                <select id="deviceIdSelector" onchange="selectDeviceById(this.value)" class="w-full sm:min-w-64 rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white">
+                  <option value="">Selecciona un ID...</option>
+                </select>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="editSelectedDevice()" class="px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 text-xs font-semibold">Editar seleccionado</button>
+                <button type="button" onclick="deleteSelectedDevice()" class="px-3 py-2 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 hover:bg-rose-500/25 text-xs font-semibold">Eliminar</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3"><div class="text-xs text-slate-400">Registros</div><div id="deviceCount" class="text-xl font-bold text-white">8</div></div>
+              <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3"><div class="text-xs text-slate-400">Subred</div><div class="text-sm font-mono font-bold text-cyan-300 mt-1">192.168.0.0/24</div></div>
+              <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 col-span-2 sm:col-span-1"><div class="text-xs text-slate-400">Almacenamiento</div><div class="text-sm font-bold text-emerald-300 mt-1">JSON + localStorage</div></div>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+              <table class="w-full min-w-[850px] text-left border-collapse text-sm">
+                <thead><tr class="bg-slate-900/95 text-slate-300 border-b border-slate-800 text-xs uppercase font-mono">
+                  <th class="py-3 px-3">ID</th><th class="py-3 px-3">Imagen</th><th class="py-3 px-3">Dispositivo</th><th class="py-3 px-3">Dirección IP</th><th class="py-3 px-3">Cant.</th><th class="py-3 px-3">Uso principal</th><th class="py-3 px-3">Conexión</th><th class="py-3 px-3">Acciones</th>
+                </tr></thead>
+                <tbody id="devicesTableBody" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+              <span>Los cambios se guardan en este navegador. Exporta el JSON para conservar o trasladar los datos.</span>
+              <button type="button" onclick="downloadDevicesJSON()" class="px-3 py-2 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/25 font-semibold">↓ Descargar JSON</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nota aclaratoria del documento -->
+        <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 flex items-start gap-3 text-xs sm:text-sm text-amber-100">
+          <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <p>
+            <strong>Nota metodológica:</strong> El enunciado inicial menciona dos computadoras, tres celulares y un Smart TV. El diagrama de la página 3 también representa una tableta y un equipo de red adicional; por ello, se incluyen como elementos contemplados en la propuesta. La impresora aparece en la descripción de conexión.
+          </p>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- FOOTER ACADÉMICO -->
+  <footer class="border-t border-slate-800/90 bg-slate-950/90 py-10 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="text-center md:text-left">
+        <div class="font-bold text-white text-sm">SISE • Proyecto Integrador 1 — Caso 1: Red Doméstica</div>
+        <div class="mt-1">Docente: <span class="text-slate-200">Eduardo Antonio Angeles Andave</span> | Integrantes: <span class="text-cyan-300">Asuaje • Rodríguez • Morales • Céspedes • Yalan</span></div>
+      </div>
+      <a href="#inicio" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 transition">
+        ↑ Volver al inicio
+      </a>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT INTERACTIVO -->
+  <script>
+    // 1. Barra de progreso de lectura
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      document.getElementById('readingProgress').style.width = `${progress}%`;
+    });
+
+    // 2. Menú móvil y Banner de exposición
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    function togglePresentationBanner() {
+      document.getElementById('presentationBanner').classList.toggle('hidden');
+    }
+
+    // 3. Inventario de dispositivos: datos JSON + CRUD + localStorage
+    // Las imágenes se cargan desde la carpeta 'imagenes', junto al archivo HTML.
+    function getDefaultDeviceImage(nombre) {
+      const name = String(nombre || '').toLowerCase();
+      if (/impresora|printer/.test(name)) return 'imagenes/impresora.jpg';
+      if (/router|enrutador/.test(name)) return 'imagenes/router.jpg';
+      if (/switch|conmutador/.test(name)) return 'imagenes/switch.jpg';
+      if (/smart\s?tv|televisor|television|tv/.test(name)) return 'imagenes/tv.jpg';
+      if (/tableta|tablet|ipad/.test(name)) return 'imagenes/tablet.jpg';
+      if (/celular|movil|móvil|telefono|teléfono|smartphone/.test(name)) return 'imagenes/celular.jpg';
+      if (/laptop|portatil|portátil|notebook/.test(name)) return 'imagenes/laptop.jpg';
+      if (/pc|computadora|ordenador|escritorio/.test(name)) return 'imagenes/pc.jpg';
+      return 'imagenes/pc.jpg';
+    }
+    const defaultDevices = [
+      { id: 1, nombre: 'PC de escritorio 1', ip: '192.168.0.100', cantidad: 1, uso: 'Estudio, trabajo y archivos', conexion: 'ethernet', imagen: 'imagenes/pc.jpg' },
+      { id: 2, nombre: 'Celular 1', ip: '192.168.0.101', cantidad: 1, uso: 'Mensajería y navegación', conexion: 'wifi', imagen: 'imagenes/celular.jpg' },
+      { id: 3, nombre: 'PC de escritorio 2', ip: '192.168.0.102', cantidad: 1, uso: 'Estudio, trabajo y archivos', conexion: 'ethernet', imagen: 'imagenes/pc.jpg' },
+      { id: 4, nombre: 'Celular 2', ip: '192.168.0.103', cantidad: 1, uso: 'Mensajería y aplicaciones', conexion: 'wifi', imagen: 'imagenes/celular.jpg' },
+      { id: 5, nombre: 'Celular 3', ip: '192.168.0.104', cantidad: 1, uso: 'Mensajería y aplicaciones', conexion: 'wifi', imagen: 'imagenes/celular.jpg' },
+      { id: 6, nombre: 'Smart TV', ip: '192.168.0.105', cantidad: 1, uso: 'Streaming y contenido multimedia', conexion: 'ethernet wifi', imagen: 'imagenes/tv.jpg' },
+      { id: 7, nombre: 'Tableta', ip: '192.168.0.106', cantidad: 1, uso: 'Navegación y aplicaciones', conexion: 'wifi', imagen: 'imagenes/tablet.jpg' },
+      { id: 8, nombre: 'Impresora de red', ip: '192.168.0.10', cantidad: 1, uso: 'Impresión compartida', conexion: 'ethernet wifi', imagen: 'imagenes/impresora.jpg' }
+    ];
+    let devices = loadDevices();
+    let activeDeviceFilter = 'all';
+
+    function loadDevices() {
+      try {
+        const saved = localStorage.getItem('siseRedDomesticaDevices');
+        const data = saved ? JSON.parse(saved) : [...defaultDevices];
+        return data.map(device => {
+          const oldAutomaticImage = /^imagenes\/(pc|celular|smarttv|tablet|impresora|dispositivo)\.png$/i.test(device.imagen || '');
+          return {
+            ...device,
+            // Actualiza rutas automáticas antiguas (.png) a los nombres .jpg de tu carpeta.
+            imagen: (!device.imagen || oldAutomaticImage || !/^(https?:\/\/|\.?\/?[\w-]+[\w./-]*\.(png|jpe?g|gif|webp|svg))/i.test(device.imagen))
+              ? getDefaultDeviceImage(device.nombre)
+              : device.imagen
+          };
+        });
+      } catch (error) { return [...defaultDevices]; }
+    }
+    function saveDevices() {
+      localStorage.setItem('siseRedDomesticaDevices', JSON.stringify(devices));
+    }
+    function escapeDeviceText(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
+    function connectionLabel(value) {
+      return value === 'ethernet' ? 'Ethernet' : value === 'wifi' ? 'Wi-Fi' : 'Ethernet / Wi-Fi';
+    }
+    function renderDevices() {
+      const body = document.getElementById('devicesTableBody');
+      const visible = devices.filter(d => activeDeviceFilter === 'all' || d.conexion.includes(activeDeviceFilter));
+      body.innerHTML = visible.map(d => {
+        const imageCell = d.imagen && /^(https?:\/\/|\.?\/?[\w-]+[\w./-]*\.(png|jpe?g|gif|webp|svg))/i.test(d.imagen)
+          ? `<img src="${escapeDeviceText(d.imagen)}" alt="${escapeDeviceText(d.nombre)}" class="w-10 h-10 object-contain rounded-lg bg-slate-800 p-1" onerror="this.outerHTML='<span class=\'text-2xl\'>📦</span>'">`
+          : `<span class="text-2xl">${escapeDeviceText(d.imagen || '📦')}</span>`;
+        return `<tr data-conn="${escapeDeviceText(d.conexion)}" class="hover:bg-slate-800/40 transition ${activeDeviceFilter !== 'all' && !d.conexion.includes(activeDeviceFilter) ? 'hidden' : ''}">
+          <td class="py-3 px-3 font-mono font-bold text-cyan-300">${d.id}</td>
+          <td class="py-3 px-3">${imageCell}</td>
+          <td class="py-3 px-3 font-semibold text-white">${escapeDeviceText(d.nombre)}</td>
+          <td class="py-3 px-3 font-mono text-emerald-300">${escapeDeviceText(d.ip)}</td>
+          <td class="py-3 px-3 text-slate-200">${d.cantidad}</td>
+          <td class="py-3 px-3 text-slate-300">${escapeDeviceText(d.uso)}</td>
+          <td class="py-3 px-3"><span class="px-2 py-1 rounded-full text-xs font-semibold ${d.conexion === 'ethernet' ? 'bg-cyan-500/15 text-cyan-300' : 'bg-emerald-500/15 text-emerald-300'}">${connectionLabel(d.conexion)}</span></td>
+          <td class="py-3 px-3"><div class="flex gap-1"><button type="button" onclick="selectDeviceById('${d.id}'); editSelectedDevice()" class="px-2 py-1 rounded bg-amber-500/15 text-amber-300 text-xs">Editar</button><button type="button" onclick="selectDeviceById('${d.id}'); deleteSelectedDevice()" class="px-2 py-1 rounded bg-rose-500/15 text-rose-300 text-xs">Borrar</button></div></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No hay dispositivos para mostrar.</td></tr>';
+      document.getElementById('deviceCount').textContent = devices.length;
+      const selector = document.getElementById('deviceIdSelector');
+      const previous = selector.value;
+      selector.innerHTML = '<option value="">Selecciona un ID...</option>' + [...devices].sort((a,b)=>a.id-b.id).map(d => `<option value="${d.id}">ID ${d.id} — ${escapeDeviceText(d.nombre)}</option>`).join('');
+      if (devices.some(d => String(d.id) === previous)) selector.value = previous;
+      document.querySelector('[data-dev-filter="all"]').textContent = `Todos (${devices.length})`;
+    }
+    function filterDevices(type) {
+      activeDeviceFilter = type;
+      document.querySelectorAll('.dev-filter-btn').forEach(btn => {
+        btn.className = btn.dataset.devFilter === type
+          ? 'dev-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950 transition'
+          : 'dev-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+      });
+      renderDevices();
+    }
+    function nextDeviceId() { return devices.length ? Math.max(...devices.map(d => Number(d.id))) + 1 : 1; }
+    function resetDeviceForm() {
+      document.getElementById('deviceForm').reset();
+      document.getElementById('deviceId').value = nextDeviceId();
+      document.getElementById('deviceFormTitle').textContent = 'Agregar dispositivo';
+      document.getElementById('deviceSaveBtn').textContent = '＋ Agregar dispositivo';
+      document.getElementById('deviceFormMessage').textContent = 'El ID se genera automáticamente. La IP debe pertenecer a 192.168.0.0/24.';
+      document.getElementById('deviceIdSelector').value = '';
+    }
+    function selectDeviceById(id) {
+      const device = devices.find(d => String(d.id) === String(id));
+      if (!device) return;
+      document.getElementById('deviceIdSelector').value = String(device.id);
+      document.getElementById('deviceFormMessage').textContent = `Seleccionado: ID ${device.id} — ${device.nombre}. Pulsa “Editar seleccionado” para cargar sus datos.`;
+    }
+    function editSelectedDevice() {
+      const id = document.getElementById('deviceIdSelector').value;
+      const d = devices.find(item => String(item.id) === id);
+      if (!d) { alert('Primero selecciona un dispositivo por su ID.'); return; }
+      document.getElementById('deviceId').value = d.id;
+      document.getElementById('deviceName').value = d.nombre;
+      document.getElementById('deviceIp').value = d.ip;
+      document.getElementById('deviceQuantity').value = d.cantidad;
+      document.getElementById('deviceUse').value = d.uso;
+      document.getElementById('deviceConnection').value = d.conexion;
+      document.getElementById('deviceImage').value = d.imagen || '';
+      document.getElementById('deviceFormTitle').textContent = `Modificar dispositivo ID ${d.id}`;
+      document.getElementById('deviceSaveBtn').textContent = 'Guardar modificaciones';
+      document.getElementById('deviceFormMessage').textContent = 'Estás editando un registro existente. Guarda para aplicar los cambios.';
+      document.getElementById('deviceForm').scrollIntoView({behavior:'smooth',block:'center'});
+    }
+    function deleteSelectedDevice() {
+      const id = document.getElementById('deviceIdSelector').value;
+      const d = devices.find(item => String(item.id) === id);
+      if (!d) { alert('Primero selecciona un dispositivo por su ID.'); return; }
+      if (!confirm(`¿Eliminar el dispositivo ID ${d.id} (${d.nombre})?`)) return;
+      devices = devices.filter(item => item.id !== d.id);
+      saveDevices(); renderDevices(); resetDeviceForm();
+    }
+    function isValidLanIp(ip) {
+      const parts = ip.split('.').map(Number);
+      return parts.length === 4 && parts.every(n => Number.isInteger(n) && n >= 0 && n <= 255) && parts[0] === 192 && parts[1] === 168 && parts[2] === 0 && parts[3] >= 2 && parts[3] <= 254;
+    }
+    document.getElementById('deviceForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const id = Number(document.getElementById('deviceId').value);
+      const editing = devices.some(d => d.id === id);
+      const ip = document.getElementById('deviceIp').value.trim();
+      const duplicateIp = devices.some(d => d.ip === ip && d.id !== id);
+      if (!isValidLanIp(ip)) { alert('Ingresa una IP válida de la subred 192.168.0.0/24. No uses .0, .1 (router) ni .255.'); return; }
+      if (duplicateIp) { alert('Esa dirección IP ya está asignada a otro registro.'); return; }
+      const record = { id, nombre: document.getElementById('deviceName').value.trim(), ip, cantidad: Number(document.getElementById('deviceQuantity').value), uso: document.getElementById('deviceUse').value.trim(), conexion: document.getElementById('deviceConnection').value, imagen: document.getElementById('deviceImage').value.trim() || getDefaultDeviceImage(document.getElementById('deviceName').value.trim()) };
+      if (!record.nombre || !record.uso || record.cantidad < 1) { alert('Completa todos los campos obligatorios.'); return; }
+      if (editing) devices = devices.map(d => d.id === id ? record : d); else devices.push(record);
+      saveDevices(); renderDevices(); resetDeviceForm();
+      document.getElementById('deviceFormMessage').textContent = editing ? 'Dispositivo actualizado correctamente.' : 'Dispositivo agregado correctamente.';
+    });
+    function downloadDevicesJSON() {
+      const blob = new Blob([JSON.stringify(devices, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob); const link = document.createElement('a');
+      link.href = url; link.download = 'inventario-dispositivos-red-domestica.json'; link.click(); URL.revokeObjectURL(url);
+    }
+
+    // 4. Filtro de Tipos de Red (Sección 3.2)
+    function filterNetTypes(mode) {
+      document.querySelectorAll('.net-type-btn').forEach(btn => {
+        if (btn.dataset.netBtn === mode) {
+          btn.className = 'net-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition';
+        } else {
+          btn.className = 'net-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition';
+        }
+      });
+
+      document.querySelectorAll('#netTypesBody tr').forEach(row => {
+        if (mode === 'all' || row.dataset.applies === 'yes') {
+          row.classList.remove('hidden');
+        } else {
+          row.classList.add('hidden');
+        }
+      });
+    }
+
+    // 5. Diagrama Interactivo de Topología en Estrella (Sección 4.4)
+    const topoNodesData = {
+      internet: {
+        badge: 'Red WAN',
+        title: '☁️ Internet (ISP)',
+        subtitle: 'Red de Área Amplia (WAN)',
+        desc: 'Red externa a la que se conecta el hogar mediante el router inalámbrico. El router realiza traducción NAT para que los 8 dispositivos compartan la salida pública.',
+        medium: 'Enlace Proveedor ISP',
+        ipType: 'IP Pública asignada por ISP'
+      },
+      router: {
+        badge: 'Núcleo Estrella',
+        title: '📡 Router Inalámbrico',
+        subtitle: 'IP: 192.168.0.1 /24 (Puerta de Enlace)',
+        desc: 'Núcleo de la topología física en estrella. Integra el switch LAN, punto de acceso Wi‑Fi, servidor DHCP (rango .100–.150), traducción NAT y firewall perimetral.',
+        medium: 'WAN + Switch UTP + Wi‑Fi',
+        ipType: 'Fija (Configuración Router)'
+      },
+      pc1: {
+        badge: 'Estación Fija',
+        title: '🖥️ Computadora de Escritorio 1 (PC 1)',
+        subtitle: 'IP Ejemplo: 192.168.0.100 /24',
+        desc: 'Equipo destinado a estudio, trabajo, navegación y gestión de archivos. Conectado por cable UTP RJ‑45 para máxima estabilidad y baja latencia.',
+        medium: 'Cable Ethernet UTP (RJ‑45)',
+        ipType: 'Dinámica DHCP (.100–.150)'
+      },
+      pc2: {
+        badge: 'Estación Fija',
+        title: '🖥️ Computadora de Escritorio 2 (PC 2)',
+        subtitle: 'IP Ejemplo: 192.168.0.102 /24',
+        desc: 'Segunda computadora fija del hogar. Aprovecha el enlace cableado directo al switch integrado del router sin interferencias inalámbricas.',
+        medium: 'Cable Ethernet UTP (RJ‑45)',
+        ipType: 'Dinámica DHCP (.100–.150)'
+      },
+      printer: {
+        badge: 'Recurso Compartido',
+        title: '🖨️ Impresora de Red',
+        subtitle: 'IP Reservada: 192.168.0.10 /24',
+        desc: 'Permite imprimir desde cualquier computadora o dispositivo móvil de la vivienda. Mantiene una IP fija fuera del rango dinámico DHCP para evitar pérdidas de ruta.',
+        medium: 'Wi‑Fi o Ethernet UTP',
+        ipType: 'Fija o Reserva DHCP (.10)'
+      },
+      phones: {
+        badge: 'Dispositivos Móviles',
+        title: '📱 3 Celulares Familiares',
+        subtitle: 'IPs Ejemplo: 192.168.0.101, .103, .104',
+        desc: 'Utilizados para mensajería, navegación y aplicaciones. Se conectan vía Wi‑Fi para mantener movilidad total dentro de la vivienda.',
+        medium: 'Inalámbrico Wi‑Fi (IEEE 802.11)',
+        ipType: 'Dinámica DHCP (.100–.150)'
+      },
+      tv: {
+        badge: 'Multimedia',
+        title: '📺 Smart TV',
+        subtitle: 'IP Ejemplo: 192.168.0.105 /24',
+        desc: 'Equipo dedicado a streaming y contenido multimedia. Puede operar por Wi‑Fi o mediante cable Ethernet si se ubica próximo al router.',
+        medium: 'Wi‑Fi o Ethernet UTP',
+        ipType: 'Dinámica DHCP (.100–.150)'
+      },
+      tablet: {
+        badge: 'Dispositivo Móvil',
+        title: '📲 Tableta (Contemplada en Diagrama)',
+        subtitle: 'IP Ejemplo: 192.168.0.106 /24',
+        desc: 'Equipo portátil contemplado en el diagrama de la propuesta para navegación y aplicaciones educativas o de entretenimiento.',
+        medium: 'Inalámbrico Wi‑Fi (IEEE 802.11)',
+        ipType: 'Dinámica DHCP (.100–.150)'
+      }
+    };
+
+    let currentTopoMode = 'normal';
+    let currentSelectedNode = 'router';
+
+    function selectTopoNode(key) {
+      currentSelectedNode = key;
+      const data = topoNodesData[key];
+      document.getElementById('nodeBadge').textContent = data.badge;
+      document.getElementById('nodeTitle').textContent = data.title;
+      document.getElementById('nodeSubtitle').textContent = data.subtitle;
+      document.getElementById('nodeDesc').textContent = data.desc;
+      document.getElementById('nodeMedium').textContent = data.medium;
+      document.getElementById('nodeIpType').textContent = data.ipType;
+
+      const stateEl = document.getElementById('nodeState');
+      if (currentTopoMode === 'routerfail' && key !== 'internet') {
+        stateEl.textContent = '✖ Sin conexión (Router caído)';
+        stateEl.className = 'text-rose-400 font-semibold';
+      } else if (currentTopoMode === 'pc1fail' && key === 'pc1') {
+        stateEl.textContent = '✖ Cable desconectado (Aislado)';
+        stateEl.className = 'text-amber-400 font-semibold';
+      } else {
+        stateEl.textContent = '● En línea y operativo';
+        stateEl.className = 'text-emerald-400 font-semibold';
+      }
+    }
+
+    function setTopologyMode(mode) {
+      currentTopoMode = mode;
+      const alertBox = document.getElementById('topoStatusAlert');
+      const linkPc1 = document.getElementById('link-pc1');
+      const allLinks = ['link-internet', 'link-pc1', 'link-pc2', 'link-printer', 'link-phones', 'link-tv', 'link-tablet'];
+
+      // Reset botones
+      document.getElementById('btnTopoNormal').className = 'px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-emerald-300 border border-emerald-500/30 transition';
+      document.getElementById('btnTopoPc1').className = 'px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-amber-300 border border-amber-500/30 transition';
+      document.getElementById('btnTopoRouter').className = 'px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-rose-300 border border-rose-500/30 transition';
+
+      // Restaurar enlaces
+      allLinks.forEach(id => {
+        const el = document.getElementById(id);
+        el.style.opacity = '1';
+      });
+      linkPc1.setAttribute('stroke', '#38bdf8');
+      linkPc1.removeAttribute('stroke-dasharray');
+
+      if (mode === 'normal') {
+        document.getElementById('btnTopoNormal').className = 'px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950 shadow transition';
+        alertBox.className = 'rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 text-xs sm:text-sm text-emerald-200 flex items-center gap-3';
+        alertBox.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span><span><strong>Estado Normal:</strong> Todos los dispositivos de la subred <code class="font-mono text-cyan-300">192.168.0.0/24</code> están conectados al Router central (<code class="font-mono text-cyan-300">192.168.0.1</code>) con salida activa a Internet.</span>`;
+      } else if (mode === 'pc1fail') {
+        document.getElementById('btnTopoPc1').className = 'px-3 py-2 rounded-xl text-xs font-semibold bg-amber-400 text-slate-950 shadow transition';
+        linkPc1.setAttribute('stroke', '#f43f5e');
+        linkPc1.setAttribute('stroke-dasharray', '4 6');
+        alertBox.className = 'rounded-xl bg-amber-500/15 border border-amber-500/40 p-3.5 text-xs sm:text-sm text-amber-100 flex items-center gap-3';
+        alertBox.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span><span><strong>Fallo Individual (Ventaja Topología Estrella):</strong> El cable UTP de <strong>PC 1</strong> se desconectó, pero <strong>PC 2, los 3 celulares, el Smart TV, la tableta y la impresora siguen funcionando normalmente</strong>.</span>`;
+        selectTopoNode('pc1');
+        return;
+      } else if (mode === 'routerfail') {
+        document.getElementById('btnTopoRouter').className = 'px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500 text-white shadow transition';
+        allLinks.forEach(id => {
+          document.getElementById(id).style.opacity = '0.2';
+        });
+        alertBox.className = 'rounded-xl bg-rose-500/15 border border-rose-500/40 p-3.5 text-xs sm:text-sm text-rose-100 flex items-center gap-3';
+        alertBox.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0"></span><span><strong>Fallo del Punto Central (Desventaja Topología Estrella):</strong> Al fallar el <strong>Router Wi‑Fi central</strong>, toda la red doméstica pierde comunicación local y acceso a Internet.</span>`;
+        selectTopoNode('router');
+        return;
+      }
+      selectTopoNode(currentSelectedNode);
+    }
+
+    // 6. Simulador Proceso DORA (Sección 6.3)
+    const doraSteps = [
+      {
+        step: 1,
+        header: 'PAQUETE ACTIVO: DHCP DISCOVER (Broadcast 255.255.255.255)',
+        text: 'El celular recién conectado envía un mensaje de difusión: “¿Hay algún servidor DHCP disponible en esta red local que pueda asignarme una IP?”'
+      },
+      {
+        step: 2,
+        header: 'PAQUETE ACTIVO: DHCP OFFER (Router 192.168.0.1 → Celular)',
+        text: 'El router responde ofreciendo una IP disponible del rango configurado (ej. 192.168.0.101), junto con la máscara 255.255.255.0, gateway 192.168.0.1 y DNS.'
+      },
+      {
+        step: 3,
+        header: 'PAQUETE ACTIVO: DHCP REQUEST (Celular → Router 192.168.0.1)',
+        text: 'El celular acepta la propuesta recibida y solicita formalmente utilizar la dirección 192.168.0.101 dentro de la subred doméstica.'
+      },
+      {
+        step: 4,
+        header: 'PAQUETE ACTIVO: DHCP ACKNOWLEDGMENT / ACK (Confirmación y Lease)',
+        text: 'El router confirma la asignación, registra la concesión temporal (lease) y habilita al celular para comunicarse en la LAN y navegar por Internet.'
+      }
+    ];
+    let currentDora = 1;
+
+    function setDoraStep(step) {
+      currentDora = step;
+      for (let i = 1; i <= 4; i++) {
+        const card = document.getElementById(`dora-card-${i}`);
+        if (i === step) {
+          card.className = 'text-left p-4 rounded-xl border-2 border-cyan-400 bg-cyan-950/40 transition';
+        } else {
+          card.className = 'text-left p-4 rounded-xl border border-slate-800 bg-slate-900/70 hover:border-slate-600 transition';
+        }
+      }
+      const info = doraSteps[step - 1];
+      document.getElementById('doraDetailBox').innerHTML = `
+        <div>
+          <span class="font-mono text-cyan-400 font-bold">${info.header}</span>
+          <p class="text-slate-300 mt-1">${info.text}</p>
+        </div>
+        <span class="shrink-0 px-3 py-1.5 rounded-lg bg-cyan-500/15 text-cyan-300 font-mono text-xs">Paso ${info.step} de 4</span>
+      `;
+    }
+
+    function nextDoraStep() {
+      setDoraStep(currentDora < 4 ? currentDora + 1 : 1);
+    }
+    function prevDoraStep() {
+      setDoraStep(currentDora > 1 ? currentDora - 1 : 4);
+    }
+
+    // 7. Auditoría de las 10 Medidas de Protección (Sección 8.1)
+    const securityMeasures = [
+      { title: 'Contraseña Wi‑Fi robusta', desc: 'Dificulta que personas ajenas adivinen o descifren la clave. Debe ser larga, única y no reutilizarse en otros servicios.' },
+      { title: 'WPA2-AES o WPA3', desc: 'Protege la comunicación inalámbrica mediante cifrado. Se recomienda WPA3 cuando todos los equipos lo admiten; WPA2-AES es una alternativa ampliamente compatible.' },
+      { title: 'Desactivar WPS', desc: 'Reduce el riesgo asociado al método simplificado de conexión WPS, especialmente si el router implementa mecanismos vulnerables.' },
+      { title: 'Red de invitados', desc: 'Mantiene a los visitantes separados de los equipos personales cuando el router ofrece aislamiento adecuado.' },
+      { title: 'Firewall del router', desc: 'Filtra conexiones no solicitadas y ayuda a bloquear tráfico no autorizado desde Internet.' },
+      { title: 'Actualizar firmware', desc: 'Corrige errores y vulnerabilidades del sistema interno del router.' },
+      { title: 'Cambiar credenciales de administración', desc: 'Evita que la contraseña predeterminada permita entrar al panel de configuración.' },
+      { title: 'Desactivar administración remota', desc: 'Evita exponer el panel de administración del router a Internet si no se utiliza.' },
+      { title: 'Copias de seguridad y actualizaciones', desc: 'Ayudan a recuperar información y mantener protegidos los equipos conectados.' },
+      { title: 'Control de dispositivos conectados', desc: 'Permite reconocer equipos desconocidos y retirar accesos que ya no deben existir.' }
+    ];
+
+    let checkedSecurity = new Array(securityMeasures.length).fill(true);
+
+    function renderSecurityMeasures() {
+      const container = document.getElementById('securityMeasuresGrid');
+      container.innerHTML = securityMeasures.map((m, idx) => {
+        const isChecked = checkedSecurity[idx];
+        return `
+          <label class="cursor-pointer p-3.5 rounded-xl border transition flex items-start gap-3 ${isChecked ? 'bg-emerald-950/25 border-emerald-500/35' : 'bg-slate-900/70 border-slate-800 opacity-75'}">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSecurityItem(${idx})" class="mt-1 w-4 h-4 accent-emerald-400 rounded cursor-pointer" />
+            <div>
+              <div class="font-bold text-sm ${isChecked ? 'text-white' : 'text-slate-400'}">${m.title}</div>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">${m.desc}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+      updateSecurityScore();
+    }
+
+    function toggleSecurityItem(idx) {
+      checkedSecurity[idx] = !checkedSecurity[idx];
+      renderSecurityMeasures();
+    }
+
+    function toggleAllSecurity(state) {
+      checkedSecurity = checkedSecurity.map(() => state);
+      renderSecurityMeasures();
+    }
+
+    function updateSecurityScore() {
+      const count = checkedSecurity.filter(Boolean).length;
+      const pct = count * 10;
+      const bar = document.getElementById('secProgressBar');
+      const label = document.getElementById('secLevelLabel');
+      const pctLabel = document.getElementById('secPercentLabel');
+
+      bar.style.width = `${pct}%`;
+      pctLabel.textContent = `${pct}%`;
+
+      if (pct >= 80) {
+        bar.className = 'h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-300';
+        label.className = 'text-emerald-400';
+        label.textContent = `Óptimo (${count}/10)`;
+      } else if (pct >= 50) {
+        bar.className = 'h-full bg-amber-400 transition-all duration-300';
+        label.className = 'text-amber-400';
+        label.textContent = `Moderado (${count}/10)`;
+      } else {
+        bar.className = 'h-full bg-rose-500 transition-all duration-300';
+        label.className = 'text-rose-400';
+        label.textContent = `Vulnerable (${count}/10)`;
+      }
+    }
+
+    // Copiar configuración recomendada (Sección 9)
+    function copyRecommendedConfig() {
+      const text = `CONFIGURACIÓN RECOMENDADA - RED DOMÉSTICA (SISE)
+- Modo de red: LAN doméstica (HAN), con Wi-Fi y Ethernet
+- IP LAN del router: 192.168.0.1
+- Máscara de subred: 255.255.255.0 (/24)
+- Servidor DHCP: Activado en el router
+- Rango DHCP: 192.168.0.100 a 192.168.0.150
+- Impresora: 192.168.0.10 fija o con reserva DHCP
+- Puerta de enlace: 192.168.0.1
+- Seguridad Wi-Fi: WPA3 o WPA2-AES con contraseña robusta`;
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempArea);
+
+      const btnText = document.getElementById('copyBtnText');
+      btnText.textContent = '¡Copiado al portapapeles!';
+      setTimeout(() => { btnText.textContent = 'Copiar Resumen'; }, 2200);
+    }
+
+    // 8. Acordeón de Preguntas de Análisis (Sección 10)
+    const qaData = [
+      {
+        q: '1. ¿Por qué se eligió un router inalámbrico?',
+        a: 'Porque integra funciones necesarias para una red pequeña: permite conectar la red local con Internet, dispone de puertos Ethernet para equipos cableados y ofrece Wi‑Fi para dispositivos móviles. Además, normalmente incorpora DHCP y funciones básicas de seguridad. Así se reduce la cantidad de equipos y se simplifica la administración.'
+      },
+      {
+        q: '2. ¿Qué ventajas ofrece DHCP en esta red?',
+        a: 'DHCP asigna automáticamente las direcciones IP y otros parámetros de red. Esto facilita la conexión de los celulares, la tableta y las computadoras, reduce errores manuales y permite administrar un rango de direcciones. También ayuda a evitar duplicaciones cuando existe un único servidor DHCP correctamente configurado y las IP fijas están excluidas o reservadas.'
+      },
+      {
+        q: '3. ¿Qué sucede si dos dispositivos tienen la misma dirección IP?',
+        a: 'Se produce un conflicto de direcciones IP. Los equipos compiten por una misma dirección dentro de la subred, por lo que los paquetes pueden llegar al dispositivo equivocado o la conectividad puede interrumpirse. Para corregirlo se debe identificar la duplicación, asignar una dirección única y revisar el rango DHCP y las reservas.'
+      },
+      {
+        q: '4. ¿Qué medidas se pueden aplicar para proteger la red Wi‑Fi?',
+        a: 'Se debe utilizar WPA3 o WPA2-AES con una contraseña robusta, cambiar la clave de administración del router, desactivar WPS y la administración remota si no se necesitan, mantener actualizado el firmware, habilitar el firewall y crear una red de invitados separada. También es importante revisar los equipos conectados y mantener actualizados los dispositivos.'
+      },
+      {
+        q: '5. ¿Por qué se propone una topología en estrella?',
+        a: 'Porque todos los equipos pueden conectarse a un punto central, lo que facilita la instalación y el mantenimiento. Si falla un enlace individual, normalmente no afecta a los demás. La principal dependencia es el router o switch central: si este falla, se pierde la conectividad de la red.'
+      },
+      {
+        q: '6. ¿Por qué se combinan conexiones por cable y Wi‑Fi?',
+        a: 'Porque cada medio responde a necesidades distintas. Ethernet es conveniente para computadoras fijas por su estabilidad y baja latencia. Wi‑Fi es apropiado para celulares y tabletas por la movilidad que ofrece. La combinación permite aprovechar las ventajas de ambos medios.'
+      }
+    ];
+
+    let allExpanded = false;
+
+    function renderQA() {
+      const container = document.getElementById('qaAccordionContainer');
+      container.innerHTML = qaData.map((item, i) => `
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <button onclick="toggleQA(${i})" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-800/40 transition">
+            <span class="font-bold text-white text-sm sm:text-base">${item.q}</span>
+            <span id="qa-icon-${i}" class="w-7 h-7 rounded-lg bg-cyan-500/15 text-cyan-300 flex items-center justify-center font-mono font-bold shrink-0">+</span>
+          </button>
+          <div id="qa-body-${i}" class="${i === 0 ? '' : 'hidden'} px-5 pb-4 pt-1 text-sm text-slate-300 leading-relaxed border-t border-slate-800/70">
+            ${item.a}
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('qa-icon-0').textContent = '−';
+    }
+
+    function toggleQA(i) {
+      const body = document.getElementById(`qa-body-${i}`);
+      const icon = document.getElementById(`qa-icon-${i}`);
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden');
+      icon.textContent = isHidden ? '−' : '+';
+    }
+
+    function toggleAllAccordions() {
+      allExpanded = !allExpanded;
+      qaData.forEach((_, i) => {
+        const body = document.getElementById(`qa-body-${i}`);
+        const icon = document.getElementById(`qa-icon-${i}`);
+        if (allExpanded) {
+          body.classList.remove('hidden');
+          icon.textContent = '−';
+        } else {
+          body.classList.add('hidden');
+          icon.textContent = '+';
+        }
+      });
+    }
+
+    // 9. Glosario Interactivo (Sección 12 - 16 términos exactos)
+    const glossaryTerms = [
+      { term: 'IP', def: 'Dirección lógica que identifica una interfaz dentro de una red IP.' },
+      { term: 'DHCP', def: 'Protocolo que asigna automáticamente parámetros de configuración de red.' },
+      { term: 'Router', def: 'Equipo que conecta redes y dirige paquetes entre ellas.' },
+      { term: 'LAN', def: 'Red de área local.' },
+      { term: 'WLAN', def: 'Red local inalámbrica basada normalmente en Wi‑Fi.' },
+      { term: 'HAN', def: 'Red de área doméstica.' },
+      { term: 'SOHO', def: 'Entorno de pequeña oficina u oficina en casa.' },
+      { term: 'UTP', def: 'Cable de pares trenzados sin blindaje, común en Ethernet.' },
+      { term: 'Wi‑Fi', def: 'Tecnología de red inalámbrica basada en estándares IEEE 802.11.' },
+      { term: 'Máscara de subred', def: 'Valor que determina qué parte de una IP identifica la red y cuál al host.' },
+      { term: 'Puerta de enlace', def: 'Equipo al que se envía el tráfico destinado a otras redes.' },
+      { term: 'DNS', def: 'Servicio que traduce nombres de dominio a direcciones IP.' },
+      { term: 'Firewall', def: 'Sistema que controla el tráfico de red según reglas de seguridad.' },
+      { term: 'Firmware', def: 'Software interno que controla el funcionamiento de un dispositivo.' },
+      { term: 'WPA2/WPA3', def: 'Protocolos de seguridad para proteger redes inalámbricas.' },
+      { term: 'NAT', def: 'Mecanismo que permite traducir direcciones privadas a una dirección pública, comúnmente en routers domésticos.' }
+    ];
+
+    function filterGlossary() {
+      const query = document.getElementById('glossarySearch').value.toLowerCase().trim();
+      const grid = document.getElementById('glossaryGrid');
+      const empty = document.getElementById('glossaryEmpty');
+
+      const filtered = glossaryTerms.filter(item =>
+        item.term.toLowerCase().includes(query) || item.def.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = filtered.map(item => `
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 transition">
+            <div class="font-mono font-bold text-cyan-300 text-sm">${item.term}</div>
+            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${item.def}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Inicializar componentes al cargar
+    document.addEventListener('DOMContentLoaded', () => {
+      renderDevices();
+      document.getElementById('deviceId').value = nextDeviceId();
+      renderSecurityMeasures();
+      renderQA();
+      filterGlossary();
+    });
+  </script>
+</body>
+</html>
